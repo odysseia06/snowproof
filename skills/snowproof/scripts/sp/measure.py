@@ -183,10 +183,10 @@ def show(result, everything):
 
 
 def folder(path):
-    """Measure every moment in one size folder, and keep the numbers beside the pictures. Unchanged pictures aren't measured twice by the same version of this file."""
+    """Measure every moment in one size folder, and keep the numbers beside the pictures. Unchanged pictures aren't measured twice."""
     names = sorted(p.stem for p in path.glob("*.json") if (path / f"{p.stem}.on.png").exists())
     seen = [Path(__file__), *sorted(path.glob("*.png")), *(path / f"{name}.json" for name in names)]
-    key, known = " ".join(f"{p.name}:{p.stat().st_mtime_ns}:{p.stat().st_size}" for p in [Path(__file__), *seen]), path / "measured"
+    key, known = " ".join(f"{p.name}:{p.stat().st_mtime_ns}:{p.stat().st_size}" for p in seen), path / "measured"
     if known.exists() and (path / "measure.json").exists() and known.read_text(encoding="utf-8") == key:
         return json.loads((path / "measure.json").read_text(encoding="utf-8"))
     results = [measure(path, name) for name in names]
