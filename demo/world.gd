@@ -117,14 +117,19 @@ func _make_ground() -> void:
 
 
 func _make_grass() -> void:
-	var blade := PrismMesh.new()
-	blade.size = Vector3(0.022, 0.3, 0.008)
+	# One triangle for each blade, lit like the ground, so the demo runs without a graphics card.
+	var blade := SurfaceTool.new()
+	blade.begin(Mesh.PRIMITIVE_TRIANGLES)
+	blade.set_normal(Vector3.UP)
+	for corner: Vector3 in [Vector3(-0.012, -0.15, 0), Vector3(0, 0.15, 0), Vector3(0.012, -0.15, 0)]:
+		blade.add_vertex(corner)
 	_grass.roughness = 1.0
 	_grass.vertex_color_use_as_albedo = true
-	blade.material = _grass
+	_grass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	blade.set_material(_grass)
 	_blades.transform_format = MultiMesh.TRANSFORM_3D
 	_blades.use_colors = true
-	_blades.mesh = blade
+	_blades.mesh = blade.commit()
 	_blades.instance_count = BLADES
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 7
@@ -133,10 +138,11 @@ func _make_grass() -> void:
 		var x := (away + 1.5) * dice.randf_range(-1.7, 1.7)
 		var turn := Basis.from_euler(Vector3(dice.randf_range(-0.4, 0.4), dice.randf() * TAU, dice.randf_range(-0.4, 0.4)))
 		var tall := dice.randf_range(0.6, 1.5)
-		_blades.set_instance_color(i, Color.WHITE * dice.randf_range(0.7, 1.15))
+		_blades.set_instance_color(i, Color.WHITE * dice.randf_range(0.55, 1.3))
 		_blades.set_instance_transform(i, Transform3D(turn.scaled(Vector3.ONE * tall), Vector3(x, _height(x, -away) + 0.14 * tall, -away)))
 	var field := MultiMeshInstance3D.new()
 	field.multimesh = _blades
+	field.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(field)
 
 

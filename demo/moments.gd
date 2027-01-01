@@ -10,6 +10,7 @@ func start(scene_tree: SceneTree) -> void:
 	demo = load("res://demo.tscn").instantiate()
 	tree.root.add_child(demo)
 	tree.current_scene = demo
+	demo.get_node("HUD").set_process(false)  # A slow computer must not lose the notice.
 	for i in 20:
 		await tree.process_frame
 

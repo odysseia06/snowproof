@@ -2,11 +2,13 @@
 
 A skill that helps your coding agent design, build and review the interface inside your game. It works with Claude Code and Codex.
 
-| On grass | On snow | Repaired |
-|---|---|---|
-| ![A health reading, a warning and a notice in white text over a green meadow. All of it can be read.](docs/images/grass.webp) | ![The same interface over snow. The reading and the warning have almost disappeared.](docs/images/snow.webp) | ![The same information over snow on dark plates, with the chest no longer covered.](docs/images/repaired.webp) |
+| On grass | On snow |
+|---|---|
+| ![White text over green grass: Bleeding, B bind the wound. It can be read.](docs/images/grass.webp) | ![The same white text over snow. It has almost disappeared.](docs/images/snow.webp) |
 
-The first two pictures show the same HUD. On snow, the line that says how to stop the bleeding has a contrast of 1.1, and text of that size needs 4.5. Nobody notices this in the editor. Snowproof stages such moments in your running game, takes the pictures and measures them.
+Both pictures show the same HUD. On snow, the line that says how to stop the bleeding has a contrast of 1.1, and text of that size needs 4.5. This is easy to miss when you test your game on grass. Snowproof stages such moments in your running game, takes the pictures and measures them. This is the same scene after the repair:
+
+![The whole scene over snow. The readings, the notice, the chest's prompt and a red bleeding warning stand on dark plates, and the chest can be seen.](docs/images/repaired.webp)
 
 ## Install
 
