@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scripts:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.10"}
+          - {os: windows-latest, python: "3.14"}
+          - {os: macos-latest, python: "3.14"}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install pillow numpy
+      - run: python -m unittest discover tests
+
+  demo:
+    strategy:
+      fail-fast: false
+      matrix:
+        godot: ["4.7.2", "4.8"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install pillow numpy
+      - name: Install Godot ${{ matrix.godot }} and a virtual screen
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy xvfb libgl1-mesa-dri libxcursor1 libxinerama1 libxrandr2 libxi6
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${{ matrix.godot }}-stable/Godot_v${{ matrix.godot }}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d "$RUNNER_TEMP/godot"
+          mv "$RUNNER_TEMP"/godot/Godot_v* "$RUNNER_TEMP/godot/godot"
+      - name: Take the demo's pictures
+        timeout-minutes: 5
+        run: |
+          xvfb-run -a -s "-screen 0 2560x1440x24" "$RUNNER_TEMP/godot/godot" --path demo --audio-driver Dummy \
+            --script "$PWD/skills/snowproof/scripts/capture.gd" -- --moments "$PWD/demo/moments.gd" --out "$PWD/captures"
+      - run: python skills/snowproof/scripts/measure.py captures
+      - run: python tests/check_demo.py captures
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: captures-godot-${{ matrix.godot }}
+          path: captures
+          retention-days: 7

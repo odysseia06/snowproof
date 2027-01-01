@@ -1,0 +1,14 @@
+{
+  "name": "snowproof",
+  "description": "A skill for designing, building and reviewing game interfaces.",
+  "owner": {
+    "name": "Snowproof contributors"
+  },
+  "plugins": [
+    {
+      "name": "snowproof",
+      "source": "./",
+      "description": "Design, build and review game interfaces: HUD, prompts, inventory, crafting, maps, menus and management screens."
+    }
+  ]
+}
