@@ -5,7 +5,7 @@
 #stage{font:400 27px/1.1 Marcellus,serif;color:var(--pale)}
 #stage svg{display:block;overflow:visible}
 .glass{background:radial-gradient(120% 160% at 30% -30%,#1d444b,var(--glass) 55%,var(--deep));box-shadow:0 0 0 2px var(--brass),0 0 0 7px var(--deep),0 0 0 8.5px #a8843f,0 12px 24px #0009}
-.num{font-family:Forum;font-size:56px;line-height:.9;font-variant-numeric:lining-nums}.num small{font-size:27px;margin-left:.2em}
+.num{font-family:Forum;font-size:56px;line-height:.9;font-variant-numeric:lining-nums}.num small{font-family:Marcellus;font-size:27px;margin-left:.2em}
 .it{font-family:Spectral;font-style:italic;font-weight:600;font-size:25px;line-height:1;color:#ead59f}
 [data-region=ship]>.holder{gap:12px!important;align-items:flex-end!important}
 .dial{position:relative;flex:none;width:136px;height:136px;border-radius:50%;margin:0 0 4px}.dial svg{position:absolute;inset:0}

@@ -126,7 +126,7 @@
   const style = make("style");
   style.textContent = `html,body{margin:0;height:100%;overflow:hidden;background:#222}*{box-sizing:border-box}
     .grey{font:600 23px/1.2 system-ui,sans-serif;color:#fff;background:#23272dee;border:2px solid #fff8;padding:3px 14px 4px;height:100%}
-    .grey small{display:block;font:500 18px/1.28 system-ui,sans-serif;color:#cfd6de}.grey.blocked{border-style:dashed}.grey.danger{border-width:5px;border-color:#fff}
+    .grey small{display:block;font:500 20px/1.2 system-ui,sans-serif;color:#cfd6de}.grey.blocked{border-style:dashed}.grey.danger{border-width:5px;border-color:#fff}
     .grey kbd{display:inline-block;font:inherit;line-height:1.05;border:2px solid #fff;padding:0 8px}`;
   style.textContent += S.css || "";  // The approved tokens, as `tokens --as css` writes them. A page's own rules come later and win.
   document.head.prepend(style);

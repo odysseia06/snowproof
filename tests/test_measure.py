@@ -69,6 +69,20 @@ class Captures(unittest.TestCase):
         self.assertEqual(text["problems"], ["weak"])
         self.assertGreater(text["contrast"]["typical"], 4.5)
 
+    def test_a_darker_word_right_beside_it_does_not_count(self):
+        soft, ink, paper = (66, 82, 122), (22, 38, 74), (246, 238, 221)
+        for number, words in enumerate(("Gas", "Need", "Needs", "Arrive", "Flight", "Distance")):
+            self.capture(f"m{number}", paper, [(words, 100, 100, 30, soft, {})])
+            entry = json.loads((self.folder / f"m{number}.json").read_text(encoding="utf-8"))["texts"][0]
+            end = round(entry["box"][0] + entry["box"][2]) + 1
+            picture = Image.open(self.folder / f"m{number}.on.png")
+            draw = ImageDraw.Draw(picture)
+            draw.rectangle((end, 104, end + 20, 130), fill=ink)
+            draw.line((end, 104, end, 130), fill=soft)  # Its edge, half covered, has the colour of the softer word.
+            picture.save(self.folder / f"m{number}.on.png")
+        for moment in self.measured().values():
+            self.assertGreater(moment["texts"][0]["contrast"]["worst"], 5.5, moment["texts"][0])
+
     def test_size_and_fit(self):
         black, white = (0, 0, 0), (255, 255, 255)
         self.capture("fit", white, [("Tiny", 100, 100, 7, black, {}), ("Cut", 100, 200, 22, black, {"cut": True}),

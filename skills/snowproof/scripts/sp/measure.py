@@ -75,6 +75,9 @@ def against_background(on, changed, box, color, height):
     x1, y1 = min(on.shape[1], int(x + w) + far + 1), min(on.shape[0], int(y + h) + far + 1)
     part = on[y0:y1, x0:x1]
     letters = (np.abs(part - np.array(color)).max(2) < 48) & changed[y0:y1, x0:x1]
+    own = np.zeros_like(letters)  # Only inside its own box: the edge of a darker word beside it can have the same colour.
+    own[max(0, int(y)) - y0:int(np.ceil(y + h)) - y0, max(0, int(x)) - x0:int(np.ceil(x + w)) - x0] = True
+    letters &= own
     if letters.sum() < 6:
         return None
     around = grow(letters, far) & ~grow(letters, near)
@@ -180,10 +183,10 @@ def show(result, everything):
 
 
 def folder(path):
-    """Measure every moment in one size folder, and keep the numbers beside the pictures. Unchanged pictures aren't measured twice."""
+    """Measure every moment in one size folder, and keep the numbers beside the pictures. Unchanged pictures aren't measured twice by the same version of this file."""
     names = sorted(p.stem for p in path.glob("*.json") if (path / f"{p.stem}.on.png").exists())
     seen = [Path(__file__), *sorted(path.glob("*.png")), *(path / f"{name}.json" for name in names)]
-    key, known = " ".join(f"{p.name}:{p.stat().st_mtime_ns}:{p.stat().st_size}" for p in seen), path / "measured"
+    key, known = " ".join(f"{p.name}:{p.stat().st_mtime_ns}:{p.stat().st_size}" for p in [Path(__file__), *seen]), path / "measured"
     if known.exists() and (path / "measure.json").exists() and known.read_text(encoding="utf-8") == key:
         return json.loads((path / "measure.json").read_text(encoding="utf-8"))
     results = [measure(path, name) for name in names]
