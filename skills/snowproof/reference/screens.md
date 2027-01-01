@@ -1,10 +1,10 @@
 # Screens the player opens
 
-Inventory, crafting, map, menus, management panels. The player stopped to look, so they can hold more. They still want to get back.
+Use this with layer 1 (`meaning.md`) and layer 2 (`layout.md`). Inventory, crafting, map, menus, management panels: the player stopped to look, so they can hold more. They still want to get back.
 
 ## The world meanwhile
 
-Settle these for each screen, and ask the owner if the game doesn't already answer them. They are gameplay.
+Settle these for each screen under `screen:` in layer 1, and ask the owner if the game doesn't already answer them. They are gameplay.
 
 - Does time go on? Can the player be hurt, walk or look around?
 - What closes the screen from outside: an attack, a fall, a voice, the end of a task?
@@ -56,7 +56,7 @@ The game decides again at the moment of the press, because the world may have ch
 
 ## The cases to stage
 
-Look at each of these in a picture, not in your head:
+Write a scenario step for each that can happen here, and look at the picture:
 
 | Case | What goes wrong |
 |---|---|

@@ -19,11 +19,25 @@ class Skill(unittest.TestCase):
 
     def test_files_named_in_the_text_exist(self):
         for page in SKILL.rglob("*.md"):
-            for name in re.findall(r"(?:reference|scripts)/[\w-]+\.(?:md|py|gd)", page.read_text(encoding="utf-8")):
+            for name in re.findall(r"(?:reference|scripts|adapters)/[\w/-]+\.(?:md|py|gd|cs|h|cpp)", page.read_text(encoding="utf-8")):
                 self.assertTrue((SKILL / name).exists(), f"{page.name} names {name}")
 
+    def test_commands_named_in_the_text_exist(self):
+        import helpers  # noqa: F401  Puts the tool on the path.
+        import snowproof
+        known = set(re.findall(r'add\("(\w+)"', Path(snowproof.__file__).read_text(encoding="utf-8")))
+        for page in (*SKILL.rglob("*.md"), ROOT / "README.md"):
+            for name in re.findall(r"snowproof\.py (\w+)", page.read_text(encoding="utf-8")):
+                self.assertIn(name, known, f"{page.name} names the command {name}")
+
+    def test_guides_named_by_their_bare_name_exist(self):
+        for page in (SKILL / "reference").glob("*.md"):
+            for name in re.findall(r"`(\w+\.md)`", page.read_text(encoding="utf-8")):
+                if name not in ("GAME.md", "AGENTS.md", "CLAUDE.md", "art.md", "system.md"):
+                    self.assertTrue((SKILL / "reference" / name).exists(), f"{page.name} names {name}")
+
     def test_links_in_the_docs(self):
-        for page in (*ROOT.glob("*.md"), *(ROOT / "demo").glob("*.md")):
+        for page in (*ROOT.glob("*.md"), *ROOT.glob("examples/*/*.md")):
             for link in re.findall(r"\]\(([^)#]+)\)|src=\"([^\"]+)\"", page.read_text(encoding="utf-8")):
                 link = link[0] or link[1]
                 if "://" not in link:

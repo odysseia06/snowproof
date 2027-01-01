@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  scripts:
+  tests:
     strategy:
       fail-fast: false
       matrix:
@@ -23,39 +23,40 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
-      - run: pip install pillow numpy
+      - run: pip install pyyaml pillow numpy
       - run: python -m unittest discover tests
 
-  demo:
-    strategy:
-      fail-fast: false
-      matrix:
-        godot: ["4.7.2", "4.8"]
+  # Draws the example's mockups, plays the example itself, and holds both against the approved layers.
+  example:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
-      - run: pip install pillow numpy
-      - name: Install Godot ${{ matrix.godot }} and a virtual screen
+      - run: pip install pyyaml pillow numpy
+      - name: Nothing differs from what was approved
+        working-directory: examples/fairweather
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -qy xvfb libgl1-mesa-dri libxcursor1 libxinerama1 libxrandr2 libxi6
-          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${{ matrix.godot }}-stable/Godot_v${{ matrix.godot }}-stable_linux.x86_64.zip"
-          unzip -q godot.zip -d "$RUNNER_TEMP/godot"
-          mv "$RUNNER_TEMP"/godot/Godot_v* "$RUNNER_TEMP/godot/godot"
-      - name: Take the demo's pictures
+          python ../../skills/snowproof/scripts/snowproof.py status
+          python ../../skills/snowproof/scripts/snowproof.py impact | tee /tmp/impact
+          grep -q "Nothing approved is affected" /tmp/impact
+      - name: Shoot the mockups and the game
+        working-directory: examples/fairweather
         timeout-minutes: 5
         run: |
-          xvfb-run -a -s "-screen 0 2560x1440x24" "$RUNNER_TEMP/godot/godot" --path demo --audio-driver Dummy \
-            --script "$PWD/skills/snowproof/scripts/capture.gd" -- --moments "$PWD/demo/moments.gd" --out "$PWD/captures" \
-            --sizes 1280x720,1920x1080
-      - run: python skills/snowproof/scripts/measure.py captures
-      - run: python tests/check_demo.py captures
+          python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
+          SP="python ../../skills/snowproof/scripts/snowproof.py"
+          $SP shoot hud --mock grey --mock airmail --mock signal --mock barometer
+          $SP shoot chart --mock grey --mock airmail
+          $SP shoot hud --url http://127.0.0.1:8765/game/index.html
+          $SP shoot chart --url http://127.0.0.1:8765/game/index.html
+          $SP check
+          $SP measure
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: captures-godot-${{ matrix.godot }}
-          path: captures
+          name: example
+          path: examples/fairweather/.snowproof/runs
+          include-hidden-files: true
           retention-days: 7

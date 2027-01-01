@@ -4,7 +4,7 @@ You change nothing in the game. The result is a list of findings that someone el
 
 ## 1. Know what was decided
 
-Read the briefs, the owner's recorded decisions and the game's own rules. An approved choice is not a finding, even if you would have chosen otherwise. If it causes a problem, report the problem and name the decision.
+Read `GAME.md`, the approved layers, the owner's recorded decisions and the game's own rules. An approved choice is not a finding, even if you would have chosen otherwise. If it causes a problem, report the problem and name the decision.
 
 Write down what you are reviewing: the commit, whether there are uncommitted changes, and whether the interface is about to be replaced. Findings about a look that is going away are only useful as lessons for the next one.
 
@@ -23,21 +23,17 @@ Take what plays over the world in the brightest, darkest and whitest scenes. An 
 
 ## 3. Take the pictures and measure
 
-Work on a copy if the project must not change, or if someone else is working in it.
+If the game has approved layers, start with `status` and `check`: they say what was agreed and where the game differs from it. Work on a copy if the project must not change, or if someone else is working in it.
 
-```powershell
-godot --path <game> --script <skill>/scripts/capture.gd -- --moments <moments.gd> --out <captures>
+```
+python <skill>/scripts/snowproof.py shoot hud --game --check
+python <skill>/scripts/snowproof.py measure hud game
+python <skill>/scripts/snowproof.py sheet hud game --weak
 ```
 
-```powershell
-python <skill>/scripts/measure.py <captures>
-```
+If the game has no layers yet, a review still needs its moments and the elements on screen. Write the smallest `semantics.yaml` and scenarios that stage them, outside the project if it must stay untouched. If the game can't be staged at all, take screenshots by hand and say that nothing was measured.
 
-```powershell
-python <skill>/scripts/sheet.py <captures> --weak
-```
-
-`measure.py` can take a picture of a stone for a letter, or miss text in a colour it wasn't given. Look at the enlarged text in `weak.png` before you report a number. It can't see bad order, wrong words or missing information.
+`measure` can take a picture of a stone for a letter, or miss text that the game draws itself. Look at the enlarged text in `weak.png` before you report a number. It can't see bad order, wrong words or missing information.
 
 ## 4. Look
 
@@ -55,7 +51,7 @@ Go through them in this order, and write down what you see before reading the co
 ## 5. Follow it in the code
 
 - For each key on screen: find who handles it in that state. Does it do what the label says? Does anything else react to it?
-- For every bound key, not only those in your pictures: print the name the game would show for it, on a keyboard that isn't English. Words such as "QuoteDbl" mean the key is named by the engine, not by what is printed on it.
+- For every bound key, not only those in your pictures: print the name the game would show for it, on a keyboard that isn't English. Words such as "QuoteDbl" or "OemComma" mean the key is named by the engine, not by what is printed on it.
 - For each blocked action: does the game refuse it too, with the same reason?
 - For each cue: what starts it, and what ends it?
 - For each reading: where does the value come from, how old can it be, may the player know it?

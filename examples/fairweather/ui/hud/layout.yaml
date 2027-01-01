@@ -1,0 +1,48 @@
+surface: hud
+base: [1920, 1080]
+scale: smallest
+safe: 40
+centred: "16:9"
+clear: [820, 420]
+regions:
+  ladder:
+    at: left
+    size: [290, 620]
+    holds: [height]
+  course:
+    at: top
+    size: [820, 124]
+    holds: [post]
+  danger:
+    at: top
+    offset: [0, 140]
+    size: [820, 140]
+    flow: row
+    gap: 16
+    holds: [tear, sinking]
+  hands:
+    at: bottom
+    offset: [0, -166]
+    size: [900, 92]
+    flow: row
+    gap: 16
+    holds: [patch, drop-ballast]
+  ship:
+    at: bottom
+    size: [1200, 150]
+    flow: row
+    gap: 14
+    holds: [wind, speed, gas, ballast]
+  mooring:
+    at: world
+    beside: mast
+    side: right
+    offset: [46, 0]
+    size: [400, 180]
+    align: start
+    gap: 12
+    holds: [mast, throw-line]
+  messages:
+    at: top-left
+    size: [470, 130]
+    holds: [news]

@@ -1,34 +1,55 @@
 ---
 name: snowproof
-description: Design, build and review game interfaces - HUD, prompts, inventory, crafting, map, menus and management screens. Use when asked to find a look, mock up, redesign, build, check or critique a game's UI, or when a game's text is hard to read. Use it instead of a web design skill such as Impeccable for anything inside a game. Rules fit any engine, with a build guide for Godot. Asks the owner before creative or gameplay changes.
+description: Design, build, change and review game interfaces in any engine - HUD, prompts, inventory, crafting, map, menus, management screens. Use when asked to plan, find a look for, mock up, redesign, build, test or critique a game's UI, or when game text is hard to read. Use it instead of a web design skill for anything inside a game. Keeps what the player learns, where it stands and how it looks as three layers the owner approves one by one.
 ---
 
 # Snowproof: game interfaces
 
 A player looks at the interface while doing something else. Judge everything by what the player is doing at that moment, and by what it costs them to read it late or never.
 
-## Choose the job
+## Three layers
 
-| The request | Read | You deliver |
+Every surface, such as the HUD, the bag or the map, is decided in three layers. The owner approves them in this order.
+
+| Layer | File | What the owner says yes to |
 |---|---|---|
-| Find a look, replace a look, "I hate this UI" | `reference/directions.md` | Mockups of several directions over real frames, one recommended. Then a written brief. |
-| Build or change an interface | The brief, `reference/godot.md` for Godot, and `hud.md` or `screens.md` below | The change, with pictures from the running game. |
-| Review, critique, "is this readable?" | `reference/review.md` | Findings with evidence. You change nothing. |
+| 1. Meaning | `semantics.yaml`, `scenarios/` | What the player may learn and do in each situation, and what stays hidden |
+| 2. Layout | `layout.yaml` | Where the player finds each thing, on every screen size |
+| 3. Art | `art.md` | How the same things look |
 
-Then read the part that fits what is on screen:
+This is what it buys: five art directions that all tell the player the same, at the same time, with the same keys. And when a rule of the game changes, a list of exactly what needs another look.
 
-- **`reference/hud.md`**: what shows while the player plays. Readings, prompts, warnings, notices, markers.
-- **`reference/screens.md`**: what the player opens. Inventory, crafting, map, menus, management panels.
+A later layer never changes an earlier one on its own. If the approved warning doesn't fit the art, show the owner the conflict. They can move it, shorten it, or choose another treatment.
 
-A review never turns into a redesign. Report, and let the owner decide what happens next.
+## Start every session with `status`
 
-## Ask the owner first
+```
+python <skill>/scripts/snowproof.py status
+```
 
-Read the game's `AGENTS.md`, `CLAUDE.md`, design notes and briefs before asking. They hold decisions already made, and their rules win over this skill.
+`<skill>` is the folder of this file. Run it anywhere inside the game. It says what is approved, what changed since, which questions are open, and what comes next. It needs Python 3.10 with `pyyaml`, `pillow` and `numpy`, and for mockups an installed Chrome, Edge or Chromium. If something is missing, ask before you install it.
 
-**Ask before you choose** anything creative: the look, type and colours, what the interface shows or hides, words that belong to the game's world, and every item under "New gameplay" below. Nobody needs to be asked about a defect: clipped text, a key label that names the wrong key, a control that covers another, a return to behaviour the owner already approved.
+| The request | Do | Read |
+|---|---|---|
+| First time in this game | `init`, then write `GAME.md` with the owner | `reference/start.md` |
+| What should this screen tell the player? | Layer 1 | `reference/meaning.md` |
+| Where does everything go? Support another screen shape | Layer 2 | `reference/layout.md` |
+| Find a look, replace a look, "I hate this UI" | Layer 3. Layers 1 and 2 first if they don't exist | `reference/art.md` |
+| Build it in the game | Engine notes and the approved layers | `reference/engines.md` |
+| Change something | "Changing something", below | the guide of that layer |
+| Review, critique, "is this readable?" | Findings with evidence. You change nothing | `reference/review.md` |
 
-**Keep two lists.** A new picture often carries a new rule with it, and the owner may like the picture without noticing the rule.
+With layers 1 and 2, also read what fits the surface: `reference/hud.md` for what shows during play, `reference/screens.md` for what the player opens.
+
+Not every job needs all of this. Clipped text, a wrong key label or one weak colour is a defect: fix it, check it in the running game, done. Use the layers for a surface that is new, that gets a new look, or that keeps changing.
+
+## The owner decides
+
+Read the game's own notes before asking: `GAME.md`, `AGENTS.md`, `CLAUDE.md`, design documents, and the briefs in `.impeccable/` if there are any. They hold decisions already made, and their rules win over this skill.
+
+**Approve only with the owner's words.** `approve` wants `--said "..."`: what the owner wrote, about that layer, after seeing it. Silence, "continue" or your own judgement is not a yes. Never write `approvals.yaml` by hand.
+
+**Ask about gameplay apart from the look.** A new picture often carries a new rule, and the owner may like the picture without noticing it.
 
 | New look | New gameplay |
 |---|---|
@@ -36,75 +57,63 @@ Read the game's `AGENTS.md`, `CLAUDE.md`, design notes and briefs before asking.
 | A map drawn in another style | A map that shows the player's position, or ground they have not seen |
 | A blocked action greyed out with its reason | A hint that says where the missing thing can be found |
 | A screen that covers more of the view | A screen that stops time, or lets the player walk while it is open |
-| A key label drawn as a key cap | A key that does something else |
 
-To tell them apart, ask: with this picture, could the player know, do or avoid something they could not before? If so, it is gameplay.
+The test: could the player now know, do or avoid something they could not before? Then it belongs to layer 1, and it needs its own yes.
 
-**How to ask.** Say what the player would see and do, and what gets worse. Put your recommendation first. Ask about gameplay separately from the look: a yes to one is not a yes to the other. The owner may replace the proposal entirely. Amounts, names and features in a mockup are examples until the owner says otherwise.
+**How to ask.** Say what the player would see and do, and what gets worse. Put your recommendation first. Three questions at most in one message, each with its own answer, and gameplay never hidden inside a question about the look. The owner may replace the proposal entirely. What they haven't settled goes under `open:` in layer 1, never quietly into the design.
 
-**When the game contradicts itself**, such as two labels for one key, show the owner both and ask which is right. Don't settle it quietly in code.
+**When the game contradicts itself**, such as two labels for one key, show both and ask which is right.
 
-Write each answer, with its date, in the brief. Give the same brief to anyone working alongside you.
+## Changing something
 
-## Start with a moment
+1. **`impact`** lists what already needs another look. `impact hud.gas`, or the name of a token, shows everything that hangs on it: source, region, component, moments.
+2. **`scope "calmer warnings" --may hud:art`** sets down what this change may touch. Name a layer, one element (`hud.gas:layout`), `shared:art`, or game files with `--files`. Take it from what the owner asked for, no wider.
+3. Make the change.
+4. **`shoot`, `check`, `measure`** as below, then look at the pictures yourself.
+5. **`scope`** compares everything with the promise. Put back what lies outside, or ask the owner to widen it.
+6. **`diff`** shows what differs from the approved version. Show the owner that and the pictures, and ask.
+7. After a yes: `approve`, then `scope --end`.
 
-Before drawing or judging anything, write down the moment it serves:
+Unrelated edits by others stay as they are. When the owner changes their mind about something approved, `reopen` it with the reason. `restore` puts an approved version back.
 
-1. **Doing:** what the player is doing, with which hands and keys, and how much time they have.
-2. **Question:** the one thing they need to know or decide now.
-3. **Known:** what the player or character may know, and what the game keeps hidden.
-4. **Cost:** what happens if they miss it, or read it two seconds late.
-5. **Rivals:** what else asks for attention at the same time, on screen and in the world.
-6. **End:** what makes it go away.
+## Pictures and checks
 
-If you can't fill in a line from the game, read the code or ask. Two moments with different answers usually need two treatments.
+A scenario is a list of repeatable moments. The same moments are drawn by every mockup and staged by the real game, so the same checks judge both.
 
-## The brief
-
-One Markdown file for each screen or for the whole HUD. Keep it under two pages.
-
-- **Moments** it serves, as above.
-- **Owner's decisions**, each with its date, split into look and gameplay.
-- **Direction:** what leads, and what it refuses to be, in a few sentences. Then type, colours, edges, and how text stands on the world.
-- **Keep:** information, timing, keys and consequences that must survive.
-- **Build order**, in parts the owner can see running one at a time.
-- **Open questions** for the owner, each with your suggestion.
-
-## Where files go
-
-Use the places the game already has for briefs, mockups and captures. In a game that has none:
-
-- Briefs go in `ui/briefs/<screen>.md`.
-- Mockups and captures go in `.snowproof/`. Add that folder to `.git/info/exclude`, so it stays out of git without changing the game's `.gitignore`.
-
-When a project is read-only for you, keep everything outside it.
-
-## Sizes and light
-
-Take the sizes from the game: its base size, its smallest supported window, and its orientation. Without other information, a desktop game gets 1280x720, 1920x1080 and one ultrawide. Ask about phones, handhelds and a television across the room, because each needs larger text.
-
-Take the light from the game too: its brightest scene, its darkest and its whitest, such as snow, sand, fog or a pale map. Text that passes in a green meadow can vanish on snow.
-
-## Scripts
-
-They are in `<skill>/scripts`, where `<skill>` is the folder of this file. The Python scripts need Pillow and numpy.
-
-| Script | What it does |
+| Command | What it answers |
 |---|---|
-| `capture.gd` | Runs a Godot game and takes each staged moment with the interface shown and hidden. Writes only to the folder you name. |
-| `moments_example.gd` | The file each game needs for `capture.gd`: how to load it and stage its moments. Copy and change it. |
-| `python measure.py <captures>` | Reports how much of the view is covered, and the contrast, size and clipping of every text. |
-| `python sheet.py <captures>` | Puts all pictures on one page. `--weak` enlarges the worst texts, `--gray` removes the colour. |
+| `shoot hud --mock grey` | What does the layout look like with no art at all? |
+| `shoot hud --mock a --mock b --check` | Do these looks still show what was agreed, where it was agreed? |
+| `shoot hud --game --check` | Does the real game? A prompt that stays after its action is done fails here, and what stands apart from the approved mockup is pointed out. |
+| `measure` | Can it be read? Contrast right behind the letters, size, clipping, share of the view covered |
+| `sheet hud a --weak` | The worst texts, enlarged |
+| `sheet hud game --beside a` | Is the game drawn as finely as the mockup? Each element of both, enlarged |
+| `board` | One page where the owner compares layers and looks in the same moment |
 
-`reference/review.md` shows how to run them. In another engine, save the same files yourself, as `reference/other-engines.md` describes, and the Python scripts work unchanged.
+Take the sizes from the game: base size, smallest window, orientation. Take the light from the game too: its brightest scene, its darkest and its whitest. Text that passes in a green meadow can vanish on snow.
+
+## Where things live
+
+```
+GAME.md                     the game in two pages: who plays, where, the rules the owner set
+ui/<surface>/               semantics.yaml, layout.yaml, art.md, scenarios/*.yaml
+ui/shared/                  design-system.md, tokens.yaml, components.yaml
+.snowproof/config.yaml      engine, sizes, key labels, the capture command
+.snowproof/approvals.yaml   who agreed to what, in their words
+.snowproof/approved/        every approved version
+.snowproof/mocks/           mockups and layout variants
+```
+
+All of it belongs in the game's git. Only pictures and temporary files are ignored. Keep one copy of each rule: if the game's code already decides something, point to it with `source`, don't describe it again. When a project is read-only for you, keep everything outside it.
 
 ## Beside a web design skill
 
-Inside a game, use this skill and not one made for web pages, such as Impeccable. A game's website or store page is a job for that one. If the project has an `.impeccable/` folder, read the briefs and mockups in it, because they may hold the owner's decisions.
+Inside a game, use this skill and not one made for web pages, such as Impeccable. A game's website or store page is a job for that one. The two can share a repository.
 
 ## Before you say it is done
 
-- You looked at pictures from the running game, at every size and in every light that applies. An editor view or a mockup doesn't count.
-- The information, timing, keys and consequences under "Keep" still work, and you say how you checked.
-- Anything the owner has not decided is listed as a question, not built.
-- You say what you did not check. Pictures and tests can't show whether a player understands the screen; only someone playing can.
+- You looked at pictures from the running game, at every size and in every light that applies. A mockup or an editor view doesn't count.
+- `check` and `measure` are clean, or you say what isn't and why.
+- Nothing outside the scope changed.
+- What the owner has not decided is listed as a question, not built.
+- You say what you did not check. Pictures can't show whether a player understands the screen or notices it in time. Only someone playing can.

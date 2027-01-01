@@ -1,0 +1,310 @@
+"""The design files, the approvals, and how they are read."""
+
+import datetime
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+LAYERS = ("semantics", "layout", "art")
+FILES = {"semantics": "semantics.yaml", "layout": "layout.yaml", "art": "art.md"}
+# Changing one of these only touches the wiring. The player sees the same, so later layers stay approved.
+WIRING = ("source", "command", "note")
+FRAME = ("base", "scale", "safe", "centred", "clear", "reflow", "focus")
+
+
+class Stop(Exception):
+    """Something the person has to fix. Printed without a traceback."""
+
+
+def digest(data):
+    text = data if isinstance(data, str) else json.dumps(data, sort_keys=True, ensure_ascii=False, default=str)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:10]
+
+
+def read(path):
+    return path.read_text(encoding="utf-8-sig")
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
+def dump(data):
+    return yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=110)
+
+
+def load_yaml(text, where):
+    try:
+        return yaml.safe_load(text)
+    except yaml.YAMLError as error:
+        mark = getattr(error, "problem_mark", None)
+        line = f":{mark.line + 1}" if mark else ""
+        raise Stop(f"{where}{line} is not valid YAML: {getattr(error, 'problem', error)}")
+
+
+def line_numbers(text):
+    """The line of every key in a YAML text, by its path, such as ("elements", "gas", "kind")."""
+    lines = {}
+
+    def walk(node, path):
+        if isinstance(node, yaml.MappingNode):
+            for key, value in node.value:
+                here = path + (key.value,)
+                lines[here] = key.start_mark.line + 1
+                walk(value, here)
+        elif isinstance(node, yaml.SequenceNode):
+            for index, value in enumerate(node.value):
+                lines[path + (index,)] = value.start_mark.line + 1
+                walk(value, path + (index,))
+
+    node = yaml.compose(text, Loader=yaml.SafeLoader)
+    if node:
+        walk(node, ())
+    return lines
+
+
+def front_matter(text, where):
+    found = re.match(r"---\r?\n(.*?)\r?\n---\r?\n?(.*)", text, re.S)
+    if not found:
+        return {}, text.strip()
+    return load_yaml(found[1], where) or {}, found[2].strip()
+
+
+class Layer:
+    """One file of one surface, split into the parts that are approved one by one."""
+
+    def __init__(self, layer, text, where, root=None):
+        self.layer, self.where, self.text = layer, where, text
+        self.body = ""
+        if layer == "art":
+            self.data, self.body = front_matter(text, where)
+        else:
+            self.data = load_yaml(text, where) or {}
+        if not isinstance(self.data, dict):
+            raise Stop(f"{where} should be a mapping of names to values.")
+        self.parts = self.split(root)
+
+    def split(self, root):
+        data = self.data
+        if self.layer == "semantics":
+            parts = dict(data.get("elements") or {})
+            for name in ("screen", "inputs"):
+                if data.get(name):
+                    parts["(%s)" % name] = data[name]
+            return parts
+        if self.layer == "layout":
+            parts = dict(data.get("regions") or {})
+            parts["(frame)"] = {k: data[k] for k in FRAME if k in data}
+            return parts
+        parts = dict(data.get("elements") or {})
+        if self.body:
+            parts["(text)"] = self.body
+        mock = data.get("mock")
+        if mock and root:
+            page = root / mock
+            parts["(mock)"] = {"page": mock, "version": digest(page_text(page)) if page.exists() else "missing"}
+        return parts
+
+    def line(self, *path):
+        if not hasattr(self, "_lines"):
+            if self.layer == "art":
+                found = re.match(r"---\r?\n(.*?)\r?\n---", self.text, re.S)
+                self._lines = {k: v + 1 for k, v in line_numbers(found[1]).items()} if found else {}
+            else:
+                self._lines = line_numbers(self.text)
+        while path and path not in self._lines:
+            path = path[:-1]
+        return self._lines.get(path, 1)
+
+
+def page_text(page):
+    """A mockup and the style sheet and script with the same name."""
+    return "".join(read(p) for p in (page, page.with_suffix(".css"), page.with_suffix(".js")) if p.exists())
+
+
+class Shared:
+    """Tokens, components and the design system. Approved together as the art of "shared"."""
+
+    def __init__(self, folder):
+        self.folder = folder
+        self.tokens, self.components, self.text = {}, {}, ""
+        for name in ("tokens", "components"):
+            path = folder / f"{name}.yaml"
+            if path.exists():
+                setattr(self, name, load_yaml(read(path), path) or {})
+        if (folder / "design-system.md").exists():
+            self.text = read(folder / "design-system.md").strip()
+        self.token_names = {}
+        for group, entries in self.tokens.items():
+            if isinstance(entries, dict):
+                for name, value in entries.items():
+                    self.token_names[f"{group}.{name}"] = value
+
+    @property
+    def parts(self):
+        parts = {f"token {name}": value for name, value in self.token_names.items()}
+        parts.update({f"component {name}": value for name, value in self.components.items()})
+        if self.text:
+            parts["(design system)"] = self.text
+        return parts
+
+    def token(self, name):
+        """A token by its full name (colours.ink) or, when only one fits, by its last part (ink)."""
+        if name in self.token_names:
+            return name
+        fits = [full for full in self.token_names if full.split(".", 1)[1] == name]
+        return fits[0] if len(fits) == 1 else None
+
+
+class Project:
+    def __init__(self, root):
+        self.root = root
+        self.state = root / ".snowproof"
+        path = self.state / "config.yaml"
+        self.config = (load_yaml(read(path), path) or {}) if path.exists() else {}
+        self.ui = root / self.config.get("design", "ui")
+        self.shared = Shared(self.ui / "shared")
+        self._layers = {}
+
+    @classmethod
+    def find(cls, start=None):
+        here = Path(start or Path.cwd()).resolve()
+        for folder in (here, *here.parents):
+            if (folder / ".snowproof" / "config.yaml").exists():
+                return cls(folder)
+        raise Stop(f"No .snowproof folder in {here} or above it. Run `init` in the game's folder first.")
+
+    def short(self, path):
+        try:
+            return path.resolve().relative_to(self.root).as_posix()
+        except ValueError:
+            return str(path)
+
+    def surfaces(self):
+        if not self.ui.is_dir():
+            return []
+        return sorted(d.name for d in self.ui.iterdir()
+                      if d.is_dir() and d.name != "shared" and any((d / f).exists() for f in FILES.values()))
+
+    def path(self, surface, layer):
+        return self.ui / surface / FILES[layer]
+
+    def layer(self, surface, layer):
+        """The layer, or None while it has not been written."""
+        key = (surface, layer)
+        if key not in self._layers:
+            path = self.path(surface, layer)
+            self._layers[key] = Layer(layer, read(path), self.short(path), self.root) if path.exists() else None
+        return self._layers[key]
+
+    def parts(self, surface, layer):
+        if surface == "shared":
+            return self.shared.parts if layer == "art" else {}
+        found = self.layer(surface, layer)
+        if not found:
+            return {}
+        if layer == "semantics":  # What the moments say is part of the meaning.
+            return {**found.parts, **{f"(scenario {path.stem})": told(data) for path, data in self.scenarios(surface)}}
+        return found.parts
+
+    def elements(self, surface):
+        found = self.layer(surface, "semantics")
+        return dict((found.data.get("elements") or {})) if found else {}
+
+    def questions(self, surface):
+        found = self.layer(surface, "semantics")
+        return list(found.data.get("open") or []) if found else []
+
+    def region_of(self, surface, element):
+        found = self.layer(surface, "layout")
+        for name, region in ((found.data.get("regions") or {}) if found else {}).items():
+            if element in ((region or {}).get("holds") or []):
+                return name
+        return None
+
+    def component_tokens(self, name):
+        """Every token a component uses, in any of its fields."""
+        return tokens_in(self.shared, self.shared.components.get(name))
+
+    def art_tokens(self, surface, element):
+        entry = (self.parts(surface, "art").get(element)) or {}
+        if not isinstance(entry, dict):
+            return set()
+        return tokens_in(self.shared, entry) | self.component_tokens(entry.get("component"))
+
+    def scenarios(self, surface):
+        folder = self.ui / surface / "scenarios"
+        return [(path, load_yaml(read(path), self.short(path)) or {}) for path in sorted(folder.glob("*.yaml"))]
+
+    def moments(self, surface):
+        """Every step of every scenario, each with everything carried over from the steps before it."""
+        moments = []
+        for path, data in self.scenarios(surface):
+            shows, state, world, steps = {}, {}, {}, []
+            for index, step in enumerate(data.get("steps") or []):
+                if step.get("anew"):
+                    shows, state, world, steps = {}, {}, {}, []
+                for name in step.get("hides") or []:
+                    shows.pop(name, None)
+                for name, value in (step.get("shows") or {}).items():
+                    shows[name] = shown(value)
+                state = {**state, **(step.get("state") or {})}
+                world = {**world, **(data.get("world") or {} if not index else {}), **(step.get("world") or {})}
+                scenario = data.get("scenario", path.stem)
+                steps = [*steps, {k: step.get(k) for k in ("step", "do", "state")}]
+                moments.append({
+                    "name": f"{scenario}.{step.get('step', index + 1)}", "scenario": scenario, "step": step.get("step"),
+                    "about": step.get("about") or step.get("do") or data.get("about", ""), "do": step.get("do"), "anew": bool(step.get("anew")),
+                    "light": step.get("light") or data.get("light", ""), "frame": step.get("frame") or data.get("frame"),
+                    "scene": step.get("scene") or data.get("scene"), "state": dict(state), "steps": steps, "world": dict(world),
+                    "shows": {k: dict(v) for k, v in shows.items()}, "file": path, "index": index})
+        return moments
+
+
+def tokens_in(shared, value):
+    found = set()
+    if isinstance(value, dict):
+        for item in value.values():
+            found |= tokens_in(shared, item)
+    elif isinstance(value, list):
+        for item in value:
+            found |= tokens_in(shared, item)
+    elif isinstance(value, str):
+        for name in re.findall(r"\{([\w.-]+)\}", value):
+            found.add(shared.token(name) or name)
+    return found
+
+
+def shown(value):
+    """What a scenario expects of one element: true, a text, a list of texts, or a mapping."""
+    if value is None or value is True:
+        return {}
+    if isinstance(value, dict):
+        return dict(value)
+    return {"says": value if isinstance(value, list) else str(value)}
+
+
+def told(scenario):
+    """What the owner agrees to in a scenario. Its frame, its light and the game's own values are only for staging."""
+    steps = {}
+    for index, step in enumerate(scenario.get("steps") or [], 1):
+        shows = {name: {k: v for k, v in shown(value).items() if k in ("says", "state", "blocked")} for name, value in (step.get("shows") or {}).items()}
+        steps[str(step.get("step", index))] = {**{k: step[k] for k in ("do", "anew", "hides") if k in step}, "shows": shows}
+    return steps
+
+
+def today():
+    return datetime.date.today().isoformat()
+
+
+def player_facing(entry):
+    return {k: v for k, v in entry.items() if k not in WIRING} if isinstance(entry, dict) else entry
+
+
+def say(text=""):
+    sys.stdout.write(text + "\n")

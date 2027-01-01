@@ -1,0 +1,27 @@
+(() => {
+  const BR = "#d9b36a", PALE = "#f7e9c6", EMBER = "#ff8a5c";
+  const num = (text) => { const [, n, u] = text.match(/^([\d.,]+)\s*(.*)$/); return `<div class="num">${n}<small>${u}</small></div>`; };
+  const at = (a, r) => [75 + Math.cos((a * Math.PI) / 180) * r, 75 + Math.sin((a * Math.PI) / 180) * r].map((n) => n.toFixed(1));
+  const arc = (from, to, r, colour, w) => { const [x, y] = at(from, r), [x2, y2] = at(to, r); return `<path d="M${x} ${y}A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${x2} ${y2}" fill="none" stroke="${colour}" stroke-width="${w}"/>`; };
+  const ticks = (from, to, n, r1, r2) => [...Array(n + 1)].map((_, i) => { const a = from + ((to - from) * i) / n; return `<path d="M${at(a, r1)}L${at(a, i % 2 ? r2 + 4 : r2)}" stroke="${BR}" stroke-width="${i % 2 ? 2 : 3.5}"/>`; }).join("");
+  const needle = (a, colour = PALE) => `<g transform="rotate(${a} 75 75)"><path d="M62 70L130 75 62 80z" fill="${colour}"/></g><circle cx="75" cy="75" r="9" fill="${BR}"/><circle cx="75" cy="75" r="4" fill="#06151a"/>`;
+  const pair = (face, a, b) => `<div class="pair"><div class="dial glass"><svg viewBox="0 0 150 150" aria-hidden="true">${face}</svg></div><div class="plate glass">${a}<div class="it">${b}</div></div></div>`;
+  const wind = (v) => pair(ticks(-90, 270, 16, 68, 58) + `<path d="M75 44c9 12 9 36 4 48l7 10H64l7-10c-5-12-5-36 4-48z" fill="none" stroke="${BR}" stroke-width="2.5"/><g transform="rotate(${v.from} 75 75)"><path d="M75 62L60 22q15 9 30 0z" fill="${PALE}"/></g>`, num(v.says[0]), v.says[1]);
+  const speed = (v) => pair(ticks(135, 405, 12, 68, 57) + arc(135, 135 + 270 * (3 / 15), 50, BR, 5) + needle(135 + 270 * (v.value / 15)), num(v.text), "over ground");
+  const gas = (v) => { const low = v.state === "danger"; return pair(arc(135, 405, 62, "#28484d", 11) + arc(135, 135 + 2.7 * v.value, 62, low ? EMBER : PALE, 11) + ticks(135, 405, 10, 52, 45) + needle(135 + 2.7 * v.value, low ? EMBER : PALE), num(v.says[0]), `gas ${v.says[1]}`); };
+  const ballast = (v) => pair([...Array(8)].map((_, i) => { const [x, y] = at(-90 + i * 45, 50); return `<circle cx="${x}" cy="${y}" r="13" fill="${i < v.value ? PALE : "none"}" stroke="${BR}" stroke-width="3"/>`; }).join(""), num(v.text.replace(" of 8", "")), "of 8 sacks");
+  const post = (v) => { const [town, far, due] = v.says, [n, ...rest] = due.split(" ");
+    return `<div class="address glass ${v.margin < 0 ? "late" : ""}"><svg viewBox="0 0 150 150" width="92" aria-hidden="true">${ticks(-90, 270, 16, 74, 62)}<g transform="rotate(${v.bearing} 75 75)"><path d="M75 16l15 62-15-10-15 10z" fill="${PALE}"/><path d="M75 134l8-44-8 6-8-6z" fill="${BR}"/></g></svg><div><div class="town">${town}</div><div class="it">${far}</div></div><div class="due"><div class="num">${n}</div> <div class="it">${rest.join(" ")}</div></div></div>`; };
+  const bell = `<svg viewBox="0 0 60 60" width="62" aria-hidden="true"><path d="M30 6L57 54H3z" fill="none" stroke="#ffe3b8" stroke-width="5" stroke-linejoin="round"/><path d="M30 23v15M30 43v5" stroke="#ffe3b8" stroke-width="6"/></svg>`;
+  const alarm = (v) => { const [what, more] = v.says.length > 1 ? v.says : [v.says[0].replace(/ in .*/, ""), v.says[0].replace(/^.*? in /, "in ")]; return `<div class="alarm">${bell}<div><b>${what}</b> <div class="it">${more}</div></div></div>`; };
+  const order = (v) => `<div class="order glass"><div class="knob"><kbd>${v.key}</kbd>${v.state === "busy" ? `<svg viewBox="0 0 150 150" width="80" style="position:absolute" aria-hidden="true">${arc(-90, 269, 68, "#28484d", 13)}${arc(-90, -90 + 360 * v.progress, 68, PALE, 13)}</svg>` : v.state === "blocked" ? `<svg viewBox="0 0 80 80" width="80" style="position:absolute" aria-hidden="true"><path d="M18 62L62 18" stroke="#ffd9a0" stroke-width="5"/></svg>` : ""}</div><div><b>${v.text}</b><div class="it">${v.reason || v.entry.gesture}</div></div></div>`;
+  const y = (m) => 24 + ((2400 - m) / 1900) * 500;
+  const height = (v) => `<div class="tube"><svg width="70" height="564" viewBox="0 0 70 564" aria-hidden="true"><defs><linearGradient id="g" x2="1"><stop stop-color="#06151a"/><stop offset=".35" stop-color="#1d444b"/><stop offset="1" stop-color="#06151a"/></linearGradient></defs>
+    <rect x="-5" y="-5" width="80" height="574" rx="40" fill="#06151a" stroke="#a8843f" stroke-width="1.5"/><rect width="70" height="564" rx="35" fill="url(#g)" stroke="${BR}" stroke-width="2"/>
+    <path d="M8 ${y(900)}q9-12 18 0t18 0 18 0V529a27 27 0 01-54 0z" fill="#9fc4c4"/><path d="M8 ${y(760)}q9-12 18 0t18 0 18 0V529a27 27 0 01-54 0z" fill="#6f9c9f"/>
+    ${[...Array(15)].map((_, i) => `<path d="M${i % 5 ? 46 : 32} ${y(2400 - i * 100)}H62" stroke="${BR}" stroke-width="${i % 5 ? 2 : 4}"/>`).join("")}<path d="M12 26l6 6m4-12l12 12m4-14l14 14" stroke="${BR}" stroke-width="3"/></svg>
+    <div class="at glass" style="top:${Math.min(530, Math.max(40, y(v.value) + 8))}px">${num(v.text)}</div></div>`;
+  art({ wind, speed, gas, ballast, post, height, tear: alarm, sinking: alarm, patch: order, "drop-ballast": order, "throw-line": order,
+    mast: (v) => `<div class="brace glass"><span>${v.says[0]}</span> <span class="it">${v.says[1]}</span></div>`,
+    news: (v) => `<div class="note glass"><svg viewBox="0 0 60 60" width="56" aria-hidden="true" fill="none"><circle cx="30" cy="30" r="27" stroke="${BR}" stroke-width="3"/><path d="M17 31l9 10 18-22" stroke="${PALE}" stroke-width="5"/></svg><div><b>${v.says[0]}</b>${v.says[1] ? ` <div class="it">${v.says[1]}</div>` : ""}</div></div>` });
+})();

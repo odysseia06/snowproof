@@ -1,0 +1,89 @@
+# What the tool knows about each engine. Add yours here: no code needed.
+#   detect    a file or folder in the game's root that gives the engine away (globs allowed)
+#   files     which files to read, by extension
+#   skip      folders that hold somebody else's code or build output
+#   inputs    patterns for input actions. state, events, text, tools likewise. The first group is the name.
+# "any" runs for every engine.
+
+any:
+  skip: [.git, .snowproof, node_modules, target, build, dist, out, bin, obj, vendor, third_party, .venv, __pycache__]
+  rules:
+    - '\b(?:func|def|fn|function|bool|string\??|String|void|auto)\s+(?:\w+(?:::|\.|:))*((?:can|may|try|is_allowed|Can|May|Try)(?=[A-Z_])\w*)\s*\('
+    - '\b(?:func|def|fn|function|bool|string\??|String|void|auto|FText|FName)\s+(?:\w+(?:::|\.|:))*(\w*(?:[Rr]efus|[Bb]locked|[Oo]ffer|[Rr]eason|[Aa]llowed|[Pp]ossible)\w*)\s*\('
+  phrases: ['"([A-Za-z][^"\n\\{}<>/=;$%&|]{1,58}\s[^"\n\\{}<>/=;$%&|]{1,58})"', 'return [^;"\n]*"([a-z]+(?:[-_][a-z]+)+)"', '\? "([a-z]+(?:[-_][a-z]+)+)"', ': "([a-z]+(?:[-_][a-z]+)+)"']
+  tools: ['(?i)\b(?:class|func|fn|def|function|void)\s+(\w*(?:debug|cheat|devtool|profiler|editoronly)\w*)']
+
+unity:
+  name: Unity
+  detect: [ProjectSettings/ProjectVersion.txt]
+  files: [.cs, .inputactions, .uxml, .uss]
+  skip: [Library, Temp, Logs, Packages, Plugins]
+  inputs: ['"name"\s*:\s*"([^"]+)"[^{}]*?"type"\s*:\s*"(?:Button|Value|PassThrough)"', 'Input\.Get(?:Button|Axis|Key)\w*\("([^"]+)"', 'Input\.GetKey\w*\(KeyCode\.(\w+)']
+  events: ['\bevent\s+[\w<>, .]+\s+(\w+)\s*;', '\b(?:UnityEvent|UnityAction)(?:<[^>]*>)?\s+(\w+)']
+  state: ['\[SerializeField\][^;\n]*?\b(\w+)\s*(?:=[^;]*)?;', '\bpublic\s+(?:static\s+)?(?:int|float|bool|double|string|[A-Z]\w*)\s+(\w+)\s*(?:\{|=>|;|=)']
+  text: ['\.text\s*=\s*\$?"([^"\n]{2,80})"', '<(?:ui:)?(?:Label|Button)[^>]*\btext="([^"]+)"']
+
+unreal:
+  name: Unreal
+  detect: ['*.uproject']
+  files: [.h, .cpp, .ini]
+  skip: [Binaries, Intermediate, Saved, DerivedDataCache, Plugins]
+  inputs: ['(?:Action|Axis)Mappings=\((?:Action|Axis)Name="([^"]+)"', 'TObjectPtr<UInputAction>\s+(\w+)', 'UInputAction\s*\*\s*(\w+)', 'BindAction\(\s*(?:TEXT\()?"?(\w+)']
+  events: ['DECLARE_\w*DELEGATE\w*\(\s*(F\w+)', 'FGameplayMessage\w*\s+(\w+)']
+  state: ['UPROPERTY\([^)]*\)\s*(?:class\s+)?[\w<>:*, ]+?\s[*&]?(\w+)\s*(?:=[^;]*)?;', 'UFUNCTION\([^)]*BlueprintPure[^)]*\)\s*[\w<>:*&, ]+?\s[*&]?(\w+)\(']
+  text: ['LOCTEXT\("[^"]*",\s*"([^"]+)"', 'NSLOCTEXT\("[^"]*",\s*"[^"]*",\s*"([^"]+)"']
+
+godot:
+  name: Godot
+  detect: [project.godot]
+  files: [.gd, .cs, .tscn, .godot]
+  skip: [.godot, addons]
+  inputs: ['^([\w./-]+)=\{\s*$', 'is_action(?:_just)?_(?:pressed|released)\("([^"]+)"']
+  events: ['^signal\s+(\w+)', '\[Signal\][^;]*?\b(\w+)EventHandler']
+  state: ['^(?:@export[^\n]*\s)?var\s+([a-z]\w*)\s*(?::|=)', '^func\s+((?:is|has|can|get)_\w+|\w+_(?:left|ratio|amount|level))\(']
+  text: ['^text\s*=\s*"([^"\n]{2,80})"', '\.text\s*=\s*"([^"\n]{2,80})"']
+
+bevy:
+  name: Bevy or another Rust engine
+  detect: [Cargo.toml]
+  files: [.rs]
+  inputs: ['KeyCode::(\w+)', 'GamepadButton::(\w+)', '#\[derive\([^)]*Actionlike[^)]*\)\]\s*(?:pub\s+)?enum\s+(\w+)']
+  events: ['#\[derive\([^)]*\b(?:Event|Message)\b[^)]*\)\]\s*(?:pub\s+)?struct\s+(\w+)']
+  state: ['#\[derive\([^)]*\b(?:Component|Resource)\b[^)]*\)\]\s*(?:pub\s+)?(?:struct|enum)\s+(\w+)']
+  text: ['Text::new\("([^"]{2,80})"']
+
+gamemaker:
+  name: GameMaker
+  detect: ['*.yyp']
+  files: [.gml]
+  inputs: ['keyboard_check\w*\((?:ord\()?"?(\w+)', 'gamepad_button_check\w*\([^,]+,\s*(\w+)']
+  events: ['\b(event_\w+|scr_\w+)\(']
+  state: ['^\s*(?:global\.)?([a-z]\w*)\s*=\s*[^=]']
+  text: ['draw_text\w*\([^"\n]*"([^"]{2,80})"']
+
+love:
+  name: LÖVE
+  detect: [conf.lua, main.lua]
+  files: [.lua]
+  inputs: ['isDown\("([^"]+)"', 'isScancodeDown\("([^"]+)"', '\bkey\s*==\s*"([^"]+)"']
+  events: ['function\s+love\.(\w+)']
+  state: ['^\s*(?:self|player|game|state)\.(\w+)\s*=']
+  text: ['love\.graphics\.printf?\("([^"]{2,80})"']
+
+web:
+  name: a web engine
+  detect: [package.json, index.html]
+  files: [.js, .ts, .jsx, .tsx, .html]
+  inputs: ['\b(?:e|ev|evt|event)\.(?:key|code)\s*===?\s*[''"]([^''"]+)[''"]', 'addKey\(\s*[''"]?([\w.]+)', 'KeyCodes\.(\w+)']
+  events: ['\.(?:emit|dispatch|trigger)\(\s*[''"]([^''"]+)[''"]']
+  state: ['\bthis\.(\w+)\s*=\s*(?:\d|true|false|[''"])', '\b(?:let|const|var)\s+(\w+)\s*=\s*(?:\d|true|false)']
+  text: ['\.(?:textContent|innerText|text)\s*=\s*[''"`]([^''"`\n]{2,80})[''"`]', 'add\.text\([^''"`\n]*[''"`]([^''"`\n]{2,80})[''"`]']
+
+dotnet:
+  name: MonoGame, FNA or another .NET engine
+  detect: ['*.csproj', '*.sln', '*.slnx']
+  files: [.cs]
+  inputs: ['\bKeys\.(\w+)', '\bButtons\.(\w+)']
+  events: ['\bevent\s+[\w<>, .]+\s+(\w+)\s*;']
+  state: ['\bpublic\s+(?:static\s+)?(?:int|float|bool|double|string|[A-Z]\w*)\s+(\w+)\s*(?:\{|=>|;|=)']
+  text: ['DrawString\([^"\n]*"([^"]{2,80})"']

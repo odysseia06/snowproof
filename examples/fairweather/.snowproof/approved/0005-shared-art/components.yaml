@@ -1,0 +1,36 @@
+letter:
+  is: An addressed strip with an airmail edge above and below, a compass, and a round postmark that stands over the edge
+  uses: ["{paper}", "{ink}", "{ink-soft}", "{blue}", "{red}", "{type.place}"]
+  states: {early: the postmark is blue, late: the postmark is red, no letters: no postmark}
+ticket:
+  is: One of several tickets in a strip, divided by perforations. Label, large figure, a note by hand, a drawing filled by the value
+  uses: ["{paper}", "{ink}", "{ink-soft}", "{type.label}", "{type.figure}", "{type.hand}"]
+  states: {danger: "the whole ticket turns {red}"}
+rule:
+  is: A paper measuring rule with the cloud printed at its foot and the ceiling at its head. A dark pointer carries the figure
+  uses: ["{paper}", "{ink}", "{blue}", "{type.figure}"]
+order:
+  is: A stamp with the key, and beside it a paper slip with what it does and how
+  uses: ["{blue}", "{paper}", "{ink}", "{ink-soft}", "{type.order}", "{type.text}"]
+  states:
+    blocked: "the stamp turns {refused} and is cancelled by wavy lines; the slip gives the reason in {ink}"
+    busy: an airmail stripe grows along the foot of the slip
+alarm:
+  is: A solid red label with a warning edge, the trouble in capitals and the time left below it
+  uses: ["{red}", "{red-deep}", "{type.title}", "{type.order}"]
+tag:
+  is: A manila luggage tag with a punched hole
+  uses: ["{manila}", "{ink}", "{type.title}", "{type.order}", "{type.hand}"]
+  states: {selected: "turns to {paper} and points at the chart"}
+slip:
+  is: A loose piece of paper with one thing on it
+  uses: ["{paper}", "{ink}", "{blue}", "{type.order}", "{type.hand}"]
+card:
+  is: A postcard with an airmail edge, the town's own stamp, and figures in two columns
+  uses: ["{paper}", "{ink}", "{ink-soft}", "{red}", "{blue}", "{type.place}", "{type.text}", "{type.hand}"]
+sheet:
+  is: The chart. Shaded land above pale cloud, thin contour lines, a wide airmail edge
+  uses: ["{paper}", "{ink}", "{blue}", "{type.title}", "{type.hand}"]
+hint:
+  is: A small stamp and two or three words, for the keys that always work here
+  uses: ["{blue}", "{paper}", "{ink}", "{type.text}"]

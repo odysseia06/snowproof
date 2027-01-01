@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>%TITLE%: interface review</title>
+<style>
+:root{--paper:#f6f7f5;--ink:#1c2422;--soft:#5b6762;--line:#d3d9d5;--go:#1d6b45;--ask:#9a4a00;--stop:#a32020;--hold:#37557f}
+@media(prefers-color-scheme:dark){:root{--paper:#171b1a;--ink:#e9eeeb;--soft:#a2aea9;--line:#36403c;--go:#7fd3a5;--ask:#f0b072;--stop:#ff9a92;--hold:#a5c2ee}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding-bottom:7rem}
+header,section{max-width:1500px;margin:auto;padding:1.5rem 2rem}h1{font-size:1.5rem;margin:0}header p{margin:.3rem 0 0;color:var(--soft);max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;margin-top:1rem}nav a{color:inherit;text-underline-offset:.2em}nav b{text-transform:capitalize}section{scroll-margin-top:1rem}h3{scroll-margin-top:1rem}
+h2{font-size:1.9rem;margin:1rem 0 0;text-transform:capitalize}h3{margin:2.4rem 0 .8rem;font-size:1.15rem;display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
+h3 i{font-style:normal;width:1.8rem;height:1.8rem;border:2px solid;border-radius:50%;display:grid;place-items:center;font-size:.95rem}
+.chip{font-size:.82rem;font-weight:600;color:var(--ask);white-space:nowrap}.chip.approved{color:var(--go)}.chip.changed,.chip.gone{color:var(--stop)}.chip.look-again,.chip.reopened{color:var(--hold)}
+.chip::before{content:"";display:inline-block;width:.55em;height:.55em;margin-right:.4em;background:currentColor;border-radius:50%}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:.7rem .8rem .7rem 0;border-top:1px solid var(--line)}
+td code{font-weight:700;display:block;font-size:.95rem}td small{color:var(--soft)}dl{margin:.3rem 0 0;display:grid;grid-template-columns:max-content 1fr;gap:.1rem .8rem;font-size:.9rem}
+dt{color:var(--soft)}dd{margin:0;max-width:70ch}.screen{margin:0 0 1rem}th.m{vertical-align:bottom;width:2.2rem;padding-right:.3rem}th.m span{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:500;font-size:.85rem;white-space:nowrap}
+td.m{font-size:1.1rem;cursor:help;text-align:center;padding-right:.3rem}td.blocked{color:var(--ask)}td.danger{color:var(--stop)}.key{color:var(--soft);font-size:.9rem}
+.asked{border:2px solid var(--ask);padding:1rem 1rem 1rem 2.2rem;margin:0 0 1rem}.asked i{color:var(--soft)}
+.tools{display:flex;gap:1rem 1.6rem;flex-wrap:wrap;margin:0 0 .8rem}.tools label{display:flex;gap:.5rem;align-items:center}select,button,input,textarea{font:inherit;color:inherit;background:transparent;border:1px solid var(--soft);padding:.35rem .6rem;border-radius:3px}
+option{color:#111;background:#fff}button{cursor:pointer}button:hover{background:var(--line)}:focus-visible{outline:3px solid var(--hold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:1.4rem}figure{margin:0}figure img{display:block;width:100%;cursor:zoom-in;background:#888}
+figcaption{display:flex;gap:.8rem;align-items:baseline;flex-wrap:wrap;margin-top:.5rem}figcaption b{font-size:1.05rem}.bad{color:var(--stop)}.good{color:var(--go)}figure ul{margin:.3rem 0 0;padding-left:1.2rem;color:var(--stop);font-size:.9rem}
+.picked img{outline:4px solid var(--go);outline-offset:3px}.grey img{filter:grayscale(1)}.none{color:var(--soft)}
+dialog{border:0;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#000}dialog img{width:100%;height:100%;object-fit:contain}
+#answer{position:fixed;inset:auto 0 0;background:var(--paper);border-top:2px solid var(--ink);padding:.8rem 2rem;display:flex;gap:1rem;align-items:center}#answer textarea{flex:1;height:3.4rem;resize:vertical}
+@media(max-width:700px){header,section{padding:1rem}#answer{padding:.6rem 1rem;flex-wrap:wrap}}
+</style>
+<header><h1>%TITLE%: interface review</h1><p>Three separate decisions, in this order. Choose by looking, write what you want changed, then copy the answer into the chat with your agent.</p><nav></nav></header>
+%SECTIONS%
+<dialog><img alt=""></dialog>
+<div id="answer"><textarea aria-label="Your answer" placeholder="Your answer: what you choose, what should change"></textarea><button>Copy answer</button></div>
+<script>
+const DATA = %DATA%, picks = {};
+for (const section of document.querySelectorAll("section")) {
+  const line = document.createElement("span");
+  line.innerHTML = `<b>${section.querySelector("h2").textContent}</b> `;
+  section.querySelectorAll("h3").forEach((h, i) => {
+    h.id = `${section.dataset.surface}-${i + 1}`;
+    line.insertAdjacentHTML("beforeend", ` <a href="#${h.id}">${["meaning", "layout", "art"][i]}</a>`);
+  });
+  document.querySelector("nav").append(line);
+}
+const answer = document.querySelector("#answer textarea"), view = document.querySelector("dialog");
+const words = () => Object.entries(picks).map(([k, v]) => `${k}: ${v}`).join("\n");
+for (const box of document.querySelectorAll(".shots")) {
+  const surface = box.closest("section").dataset.surface, grey = box.dataset.layer === "layout", data = DATA[surface];
+  const shown = data.variants.filter((v) => v.grey === grey);
+  if (!shown.length) { box.innerHTML = `<p class="none">No pictures yet.</p>`; continue; }
+  const sizes = [...new Set(shown.flatMap((v) => Object.keys(v.sizes)))], start = sizes.includes("1920x1080") ? "1920x1080" : sizes[0];
+  const choose = (items, now) => items.map(([v, t]) => `<option value="${v}"${v === now ? " selected" : ""}>${t}</option>`).join("");
+  box.innerHTML = `<div class="tools"><label>Moment <select name="moment">${choose(data.moments.map((m) => [m.name, `${m.name}${m.light ? ` (${m.light})` : ""}`]))}</select></label>
+    <label>Size <select name="size">${choose(sizes.map((s) => [s, s]), start)}</select></label><label><input type="checkbox" name="grey"> Without colour</label></div><p class="about"></p><div class="grid"></div>`;
+  const draw = () => {
+    const moment = box.querySelector("[name=moment]").value, size = box.querySelector("[name=size]").value;
+    box.querySelector(".about").textContent = data.moments.find((m) => m.name === moment).about;
+    box.querySelector(".grid").classList.toggle("grey", box.querySelector("[name=grey]").checked);
+    box.querySelector(".grid").replaceChildren(...shown.map((v) => {
+      const shot = (v.sizes[size] || {})[moment], figure = document.createElement("figure"), all = Object.values(v.sizes).flatMap((s) => Object.values(s));
+      const wrong = all.reduce((n, s) => n + s.problems.length, 0), weak = all.reduce((n, s) => n + (s.weak || 0), 0), measured = all.some((s) => s.weak != null);
+      const key = `${surface} ${grey ? "layout" : "art"}`;
+      figure.className = picks[key] === v.name ? "picked" : "";
+      figure.innerHTML = shot ? `<img style="aspect-ratio:${size.replace("x", "/")}" src="${shot.src}" alt="${v.name}, ${moment}" loading="lazy">` : `<p class="none">No picture at this size.</p>`;
+      figure.insertAdjacentHTML("beforeend", `<figcaption><b>${v.name}</b><span class="${wrong ? "bad" : "good"}">${wrong ? `${wrong} break${wrong > 1 ? "s" : ""} with the agreed layers` : "keeps the agreed layers"}</span>
+        <span class="${weak ? "bad" : "good"}">${measured ? (weak ? `${weak} hard to read` : "every text can be read") : ""}</span><button>Choose</button></figcaption>${shot && shot.problems.length ? `<ul>${shot.problems.map((p) => `<li>${p.replace(/</g, "&lt;")}</li>`).join("")}</ul>` : ""}`);
+      figure.querySelector("img")?.addEventListener("click", () => { view.firstChild.src = shot.src; view.showModal(); });
+      figure.querySelector("button").addEventListener("click", () => { picks[key] = v.name; answer.value = words(); draw(); });
+      return figure;
+    }));
+  };
+  box.addEventListener("change", draw);
+  draw();
+}
+view.addEventListener("click", () => view.close());
+document.querySelector("#answer button").addEventListener("click", async (e) => {
+  const text = answer.value.trim();
+  if (!text) return answer.focus();
+  try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; } catch { answer.select(); document.execCommand("copy"); e.target.textContent = "Copied"; }
+  setTimeout(() => (e.target.textContent = "Copy answer"), 1500);
+});
+</script></html>

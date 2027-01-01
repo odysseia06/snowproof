@@ -1,0 +1,105 @@
+surface: hud
+kind: hud
+elements:
+  height:
+    kind: reading
+    question: Am I above the cloud and below the ceiling?
+    says: Height in metres, on a scale that also shows the cloud top and the ceiling
+    source: game/ship.js:height
+    appears: always
+    hidden: The height of peaks the pilot hasn't seen
+    missed: The ship sinks into cloud and ice
+  gas:
+    kind: reading
+    question: How long can I stay up?
+    says: Lifting gas left in percent, and whether it is steady or falling
+    source: game/ship.js:gasTrend
+    appears: always
+    hidden: Where the envelope is torn
+    missed: The ship comes down
+  ballast:
+    kind: reading
+    question: How much weight can I still throw away?
+    says: Sacks left, out of eight
+    source: game/ship.js:sacks
+    appears: always
+    missed: Nothing is left to drop when it matters
+  speed:
+    kind: reading
+    question: Can I still stop in time?
+    says: Speed over the ground in metres a second
+    source: game/ship.js:speed
+    appears: always
+    missed: The ship runs past the mast
+  wind:
+    kind: reading
+    question: Which way will I be pushed?
+    says: Strength, and the side it comes from as the pilot faces
+    source: game/ship.js:wind
+    appears: always
+    missed: The ship drifts off course
+  post:
+    kind: reading
+    question: Where do I have to be, and when?
+    says: The next town, how far it is, and minutes early or late, or that no letters are for it
+    source: game/ship.js:margin
+    appears: always
+    missed: Letters arrive late
+  tear:
+    kind: warning
+    says: The envelope is torn, and how long the gas will last
+    source: game/ship.js:gasLeft
+    appears: the envelope is torn
+    leaves: the patch holds
+    missed: The ship is lost within minutes
+  sinking:
+    kind: warning
+    says: Time until the ship is in the cloud
+    source: game/ship.js:cloudIn
+    appears: the ship sinks faster than half a metre a second above the cloud
+    leaves: it stops sinking
+    missed: Ice, and no view
+  patch:
+    kind: action
+    verb: Patch the tear
+    input: patch
+    gesture: hold 4 s
+    source: game/ship.js:offers
+    command: game/ship.js:patch
+    appears: the envelope is torn
+    blocked:
+      no-canvas: {when: no canvas is left, says: No canvas left}
+    results: {done: the gas stops falling and one canvas is used, cancelled: let go early and nothing is used}
+  drop-ballast:
+    kind: action
+    verb: Drop a sack
+    input: ballast
+    gesture: press
+    source: game/ship.js:offers
+    command: game/ship.js:dropBallast
+    appears: the ship is sinking toward the cloud
+    blocked:
+      none-left: {when: all eight sacks are gone, says: No sacks left}
+    results: {done: one sack is gone and the ship rises}
+  throw-line:
+    kind: action
+    verb: Throw the line
+    input: use
+    gesture: hold 1 s
+    source: game/ship.js:offers
+    command: game/ship.js:throwLine
+    appears: the mast is within 40 m and the ship isn't moored
+    blocked:
+      too-fast: {when: faster than 3 m/s, says: Too fast. Slow to 3 m/s}
+    results: {done: the ship is moored, cancelled: let go early and the line stays aboard}
+  mast:
+    kind: marker
+    says: The town's name and the distance to its mast
+    source: game/ship.js:mast
+    appears: the mast is in view and the ship isn't moored
+  news:
+    kind: notice
+    says: What was just done, and the letters handed over
+    source: game/ship.js:notice
+    appears: a landing or a repair has succeeded
+    leaves: after 5 seconds

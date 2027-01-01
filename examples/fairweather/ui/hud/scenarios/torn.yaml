@@ -1,0 +1,44 @@
+scenario: torn
+about: A storm after dusk tears the envelope
+light: storm at night
+frame: frames/storm.webp
+steps:
+  - step: torn
+    do: Fly into the squall until the cloth goes
+    state: {height: 1310, climb: -6, gas: 61, sacks: 3, speed: 11, torn: true, canvas: 1, mast: 9400, town: Saint Brae, due: 8, bearing: -30, wind: {from: 160, strength: 17}}
+    shows:
+      height: {says: "1,310 m", value: 1310}
+      gas: {says: ["61 %", falling], value: 61, trend: falling, state: danger}
+      ballast: {says: "3 of 8", value: 3}
+      speed: {says: "11 m/s", value: 11}
+      wind: {says: ["17 m/s", from behind], value: 17, from: 160}
+      post: {says: [Saint Brae, "9.4 km", 6 min late], bearing: -30, margin: -6}
+      tear: {says: [Envelope torn, gas for 3 min], state: danger}
+      sinking: {says: ["Cloud in 68 s"], state: danger}
+      patch: {says: Patch the tear}
+      drop-ballast: {says: Drop a sack}
+  - step: patching
+    do: Hold the patch key for 2 s
+    state: {patching: 0.5}
+    shows:
+      patch: {says: Patch the tear, state: busy, progress: 0.5}
+  - step: no-sacks
+    do: Drop the last three sacks and keep sinking
+    state: {patching: 0, sacks: 0, canvas: 0, height: 1120, gas: 48, climb: -5}
+    shows:
+      height: {says: "1,120 m", value: 1120}
+      gas: {says: ["48 %", falling], value: 48, trend: falling, state: danger}
+      ballast: {says: "0 of 8", value: 0, state: empty}
+      tear: {says: [Envelope torn, gas for 1 min], state: danger}
+      sinking: {says: ["Cloud in 44 s"], state: danger}
+      patch: {says: Patch the tear, blocked: no-canvas}
+      drop-ballast: {says: Drop a sack, blocked: none-left}
+  - step: patched
+    do: Patch the tear in time instead
+    state: {torn: false, sacks: 2, canvas: 0, height: 1180, gas: 54, climb: 0, notice: {text: The patch holds}}
+    hides: [tear, sinking, patch, drop-ballast]
+    shows:
+      height: {says: "1,180 m", value: 1180}
+      gas: {says: ["54 %", steady], value: 54, trend: steady}
+      ballast: {says: "2 of 8", value: 2}
+      news: {says: The patch holds}

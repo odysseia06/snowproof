@@ -1,0 +1,74 @@
+@font-face{font-family:Josefin;font-weight:600;src:url(../../fonts/JosefinSans-SemiBold.ttf)}
+@font-face{font-family:Josefin;font-weight:700;src:url(../../fonts/JosefinSans-Bold.ttf)}
+@font-face{font-family:Hewitt;font-weight:600;src:url(../../fonts/CooperHewitt-Semibold.otf)}
+@font-face{font-family:Hewitt;font-weight:700;src:url(../../fonts/CooperHewitt-Bold.otf)}
+@font-face{font-family:Hewitt;font-weight:800;src:url(../../fonts/CooperHewitt-Heavy.otf)}
+@font-face{font-family:Spectral;font-style:italic;font-weight:500;src:url(../../fonts/Spectral-MediumItalic.ttf)}
+@font-face{font-family:Spectral;font-style:italic;font-weight:600;src:url(../../fonts/Spectral-SemiBoldItalic.ttf)}
+:root{
+  --stripes:repeating-linear-gradient(-55deg,var(--red) 0 15px,var(--paper) 15px 25px,var(--blue) 25px 40px,var(--paper) 40px 50px);
+  --fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .35' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .55 -.22'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)' opacity='.34'/%3E%3C/svg%3E")}
+#stage{font-family:Hewitt,sans-serif;font-weight:600;color:var(--ink);font-size:24px;line-height:1.15}
+#stage svg{display:block;overflow:visible}
+.paper{background:var(--fibre),linear-gradient(#faf4e6,var(--paper) 30%,#f0e5cd);filter:drop-shadow(0 1px 0 #7a673f66) drop-shadow(0 7px 12px #0a143055)}
+.caps{font-family:Josefin,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.09em;font-size:21px;line-height:1;color:var(--ink-soft);padding-top:.16em}
+.hand{font-family:Spectral,serif;font-style:italic;font-weight:600}
+.big{font-weight:800;font-size:54px;line-height:.9;letter-spacing:-.01em;font-variant-numeric:tabular-nums lining-nums}
+.unit{font-size:27px;font-weight:700;margin-left:.22em;letter-spacing:0}
+
+/* The address: where the letters go, and the postmark that says if they will be on time. */
+.post .letter{position:relative;display:grid;grid-template-columns:92px auto 196px;align-items:center;gap:22px;padding:19px 24px 17px 22px;min-width:660px;height:122px}
+.post .letter::before,.post .letter::after{content:"";position:absolute;left:0;right:0;height:9px;background:var(--stripes)}
+.post .letter::before{top:0}.post .letter::after{bottom:0}
+.post .town{font-family:Josefin;font-weight:700;text-transform:uppercase;font-size:50px;letter-spacing:.055em;line-height:.9;padding-top:.14em;white-space:nowrap}
+.post .far{font-size:29px;font-weight:700;color:var(--ink-soft);margin-top:3px}
+.post .mark{position:absolute;right:20px;top:-9px;width:140px;height:140px;transform:rotate(-9deg);color:var(--blue)}
+.post .mark.late{color:var(--red)}
+.mark text{font-family:Josefin;font-weight:700;fill:currentColor;text-anchor:middle;letter-spacing:.05em}
+
+/* The height rule. */
+.height .rule{position:relative;width:272px;height:560px}
+.height .strip{position:absolute;left:0;top:0;width:100px;height:560px;overflow:hidden}
+.height .tag{position:absolute;left:66px;transform:translateY(-50%);filter:drop-shadow(0 6px 9px #0a143066);background:var(--paper);padding:3px 3px 3px 5px;clip-path:polygon(0 50%,25px 0,100% 0,100% 100%,25px 100%)}
+.height .tag div{background:var(--ink);color:var(--paper);padding:9px 14px 7px 32px;clip-path:polygon(0 50%,22px 0,100% 0,100% 100%,22px 100%);white-space:nowrap}
+.height .tag .big{font-size:46px}.height .tag .unit{font-size:25px}
+
+/* Four tickets torn from one strip. */
+.ship-strip{display:flex}
+[data-region=ship]>.holder,#hud [data-region=ship]{filter:drop-shadow(0 1px 0 #7a673f66) drop-shadow(0 7px 12px #0a143055);gap:0!important}
+.ticket{height:132px;background:var(--fibre),linear-gradient(#faf4e6,var(--paper) 30%,#f0e5cd);padding:16px 24px 12px;display:grid;grid-template-columns:auto auto;grid-template-rows:25px 1fr;column-gap:20px;align-items:center;
+  -webkit-mask:radial-gradient(circle 6px at 0 50%,#0000 97%,#000) 0 0/51% 17.25px repeat-y,radial-gradient(circle 6px at 100% 50%,#0000 97%,#000) 100% 0/51% 17.25px repeat-y}
+.ticket .caps{grid-column:1/-1;align-self:start}
+.ticket .note{font-family:Spectral;font-style:italic;font-weight:600;font-size:25px;line-height:1;margin-top:5px;white-space:nowrap}
+.wind .caps{grid-area:1/1}.wind .caps+div{grid-area:2/1}.wind svg{grid-area:1/2/3/3;justify-self:end}
+.wind .ticket{width:308px}.speed .ticket{width:190px}.gas .ticket{width:330px}.ballast .ticket{width:250px}
+.gas[data-state=danger] .ticket{background:linear-gradient(#d2372b,var(--red) 40%,#ad241b);color:#fff8ea}.gas[data-state=danger] .caps{color:#fff}
+.ballast[data-state=empty] .big{color:var(--red)}
+
+/* Keys are stamps. A refused key is a cancelled stamp. */
+.order{position:relative;display:flex;align-items:center;gap:0;height:92px}
+.stamp{position:relative;flex:none;width:80px;height:92px;padding:9px;background:var(--paper);z-index:1;filter:drop-shadow(0 3px 5px #0a143066);
+  -webkit-mask:linear-gradient(#000 0 0) center/calc(100% - 12px) calc(100% - 12px) no-repeat,radial-gradient(circle 3.9px,#0000 92%,#000) -5.72px -5.75px/11.44px 11.5px;margin:0}
+.stamp kbd{position:absolute;inset:9px;display:grid;place-items:center;background:linear-gradient(160deg,#3a75c8,var(--blue) 55%,#1a4788);color:#fffaf0;font:800 43px/1 Hewitt;box-shadow:inset 0 0 0 2px #ffffff55}
+.stamp.wide{width:120px}.stamp.wide kbd{font-size:30px}
+.slip{height:78px;margin-left:-8px;padding:0 26px 0 28px;display:grid;align-content:center;white-space:nowrap;position:relative}
+.slip b{font-weight:800;font-size:32px;line-height:1}.slip span{font-size:24px;font-weight:700;color:var(--ink-soft);margin-top:4px}
+[data-state=blocked] .stamp kbd{background:var(--refused);color:#fff}
+[data-state=blocked] .slip b{color:var(--ink-soft)}[data-state=blocked] .slip span{color:var(--ink);font-weight:800}
+.cancel{position:absolute;left:-10px;top:19px;width:104px;z-index:2;color:#16264a}
+.slip .run{position:absolute;left:28px;right:26px;bottom:9px;height:11px;background:var(--paper-deep)}.slip .run i{display:block;height:100%;background:var(--stripes)}
+[data-state=busy] .slip{padding-bottom:14px}
+
+/* Trouble. The only red on the ship. */
+.alarm{height:116px;display:flex;align-items:center;gap:18px;padding:0 26px 0 0;color:#fff8ea;background:linear-gradient(#d2372b,var(--red) 40%,#ad241b);filter:drop-shadow(0 8px 14px #2a060488);white-space:nowrap;position:relative;overflow:hidden}
+.alarm::before{content:"";align-self:stretch;width:30px;background:repeating-linear-gradient(-55deg,#fff3dc 0 12px,var(--red-deep) 12px 24px)}
+.alarm b{display:block;font:700 34px/1 Josefin;text-transform:uppercase;letter-spacing:.05em;padding-top:.12em}
+.alarm span{display:block;font-weight:700;font-size:29px;margin-top:5px;color:#fff1dc}
+
+.mast .label,.news .label{position:relative;display:inline-block;background:var(--fibre),linear-gradient(#f2d9a6,var(--manila));clip-path:polygon(26px 0,100% 0,100% 100%,26px 100%,0 72%,0 28%);padding:10px 24px 9px 50px;white-space:nowrap}
+.mast .holder-shade{filter:drop-shadow(0 6px 9px #0a143055)}
+.mast .label::before{content:"";position:absolute;left:18px;top:50%;width:15px;height:15px;margin-top:-8px;border-radius:50%;background:#7b5a22;box-shadow:0 0 0 4px #b98d47}
+.mast b{font:700 32px/1 Josefin;text-transform:uppercase;letter-spacing:.06em;margin-right:14px}.mast span{font-weight:800;font-size:30px}
+.news .slip2{display:flex;gap:18px;align-items:center;padding:18px 26px 16px 20px}
+.news b{display:block;font-weight:800;font-size:32px;line-height:1}.news .hand{font-size:27px;line-height:1.1;margin-top:5px;display:block}
+.thread{position:absolute;pointer-events:none}

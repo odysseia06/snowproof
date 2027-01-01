@@ -1,0 +1,38 @@
+.map .sheet{position:relative;width:1840px;height:1000px;background:var(--paper);filter:drop-shadow(0 14px 26px #0a143088)}
+.map .sheet::before{content:"";position:absolute;inset:0;background:var(--stripes)}
+.map canvas,.map .over{position:absolute;left:16px;top:16px;width:1808px;height:968px}
+.map text{font-family:Josefin;font-weight:700;letter-spacing:.06em;fill:var(--ink);paint-order:stroke;stroke:#f6eeddd9;stroke-width:7px;stroke-linejoin:round}
+.map text.it{font-family:Spectral;font-style:italic;font-weight:600;letter-spacing:.01em}
+
+/* The mail sack: one tag for each town. */
+.sack .bundle{display:grid;gap:12px;width:400px}
+.sack h2{margin:0 0 2px;display:inline-flex;justify-self:start;padding:11px 20px 7px;font:700 27px/1 Josefin;text-transform:uppercase;letter-spacing:.07em}
+.sack h2 span{font-family:Spectral;font-style:italic;font-weight:600;text-transform:none;letter-spacing:0;margin-left:12px;font-size:26px;line-height:.9}
+.tagline{position:relative;filter:drop-shadow(0 5px 8px #0a143055)}
+.tagline>div{display:grid;grid-template-columns:66px 1fr auto;align-items:center;height:88px;padding:0 22px 0 52px;background:var(--fibre),linear-gradient(#f4dcab,var(--manila));clip-path:polygon(28px 0,100% 0,100% 100%,28px 100%,0 70%,0 30%)}
+.tagline>div::before{content:"";position:absolute;left:19px;top:36px;width:15px;height:15px;border-radius:50%;background:#7b5a22;box-shadow:0 0 0 4px #b98d47}
+.tagline .n{font-weight:800;font-size:44px;letter-spacing:-.02em}.tagline b{font:700 27px/1 Josefin;text-transform:uppercase;letter-spacing:.03em;padding-top:.15em;white-space:nowrap}
+.tagline .when{text-align:right;font-weight:800;font-size:29px;line-height:1}.tagline .when i{display:block;font:italic 600 24px/1.05 Spectral;margin-top:2px;white-space:nowrap}
+.tagline.chosen>div{background:var(--fibre),linear-gradient(#fdf8ec,#f3e8cf)}.tagline.chosen::after{content:"";position:absolute;right:-20px;top:24px;border:20px solid transparent;border-left-color:#f6eedd;border-right:0}
+.none{padding:24px 28px 22px}.none b{display:block;font-weight:800;font-size:34px}.none span{font-size:28px}
+
+/* The town under consideration, as an addressed card. */
+.town .card{position:relative;padding:30px 30px 26px;width:440px}
+.town .card::before{content:"";position:absolute;left:0;right:0;top:0;height:11px;background:var(--stripes)}
+.town .head{display:grid;grid-template-columns:1fr 118px;gap:14px;align-items:start}
+.town h3{margin:10px 0 0;font:700 47px/.94 Josefin;text-transform:uppercase;letter-spacing:.04em}
+.town .view{width:118px;height:140px;padding:9px;background:#fffaf0;filter:drop-shadow(0 3px 5px #0a143055);-webkit-mask:linear-gradient(#000 0 0) center/calc(100% - 11px) calc(100% - 11px) no-repeat,radial-gradient(circle 3.8px,#0000 92%,#000) -5.9px -5.83px/11.8px 11.66px}
+.town .view svg{width:100%;height:100%}
+.town dl{display:grid;grid-template-columns:1fr auto;margin:20px 0 0;font-size:29px;font-weight:700;line-height:1}
+.town dt,.town dd{margin:0;padding:12px 0 9px;border-top:2px solid #16264a33}.town dt{color:var(--ink-soft);font-weight:600}.town dd{text-align:right;font-weight:800}
+.town dd.bad{color:var(--red)}
+.town .gasbar{margin-top:6px;padding-top:15px;border-top:2px solid #16264a33}.town .gasbar p{display:flex;justify-content:space-between;margin:0 0 10px;font-size:29px;font-weight:600;line-height:1;color:var(--ink-soft)}.town .gasbar p b{color:var(--ink);font-weight:800}
+.town .gasbar svg{width:100%}.town .hand{display:block;margin-top:9px;font-size:29px;line-height:1;color:var(--blue)}
+.set-course .order{height:92px}.set-course .slip{min-width:360px}
+
+.weather .wire{padding:20px 28px 17px;position:relative;width:480px}
+.wire .from{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid var(--ink);padding-bottom:6px;margin-bottom:12px}
+.wire .from b{font:700 25px/1 Josefin;text-transform:uppercase;letter-spacing:.12em}.wire .from i{font:italic 600 26px/1 Spectral;color:var(--blue)}
+.wire p{margin:0;font-weight:800;font-size:31px;line-height:1.15}
+.hint{display:flex;align-items:center;height:60px;padding:0 22px 0 8px;gap:14px;white-space:nowrap;background:var(--fibre),linear-gradient(#faf4e6,#f0e5cd);filter:drop-shadow(0 5px 9px #0a143055)}
+.hint kbd{display:grid;place-items:center;height:44px;min-width:44px;padding:0 11px;background:linear-gradient(160deg,#3a75c8,var(--blue) 55%,#1a4788);color:#fffaf0;font:800 27px/1 Hewitt;box-shadow:inset 0 0 0 2px #ffffff55}.hint b{font-weight:800;font-size:28px}

@@ -1,0 +1,43 @@
+/* Written by snowproof.py from ui/shared/tokens.yaml. Change the design, then run `tokens` again. */
+:root {
+  --paper: #f6eedd;
+  --paper-deep: #e9dcc0;
+  --manila: #e8c98f;
+  --ink: #16264a;
+  --ink-soft: #42527a;
+  --blue: #2257a5;
+  --red: #c32b21;
+  --red-deep: #8f1a14;
+  --refused: #5f6b84;
+  --type-place-font: Josefin Sans;
+  --type-place-weight: 700;
+  --type-place-size: 50px;
+  --type-place-spacing: 0.055;
+  --type-place-case: upper;
+  --type-title-font: Josefin Sans;
+  --type-title-weight: 700;
+  --type-title-size: 32px;
+  --type-title-spacing: 0.05;
+  --type-title-case: upper;
+  --type-label-font: Josefin Sans;
+  --type-label-weight: 700;
+  --type-label-size: 21px;
+  --type-label-spacing: 0.09;
+  --type-label-case: upper;
+  --type-figure-font: Cooper Hewitt;
+  --type-figure-weight: 800;
+  --type-figure-size: 54px;
+  --type-order-font: Cooper Hewitt;
+  --type-order-weight: 800;
+  --type-order-size: 32px;
+  --type-text-font: Cooper Hewitt;
+  --type-text-weight: 700;
+  --type-text-size: 24px;
+  --type-hand-font: Spectral;
+  --type-hand-weight: 600;
+  --type-hand-size: 25px;
+  --type-hand-style: italic;
+  --motion-stamp: 120ms;
+  --motion-cancel: 180ms;
+  --motion-alarm: 220ms;
+}

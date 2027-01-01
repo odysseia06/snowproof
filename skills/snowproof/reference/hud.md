@@ -2,14 +2,16 @@
 
 Everything here is read in a glance, by someone whose eyes belong on the world.
 
+Use this with layer 1 (`meaning.md`) and layer 2 (`layout.md`).
+
 ## List every cue first
 
-Make one row for each thing that can appear: readings, prompts, warnings, notices, markers, the aiming dot, darkening at the edges.
+Each thing that can appear is an element: readings, prompts, warnings, notices, markers, the aiming dot, darkening at the edges. Fill the fields from the code, not from one picture. Then look for these:
 
-| Cue | Question it answers | Appears when | Seconds to read | Covers | Can appear together with | If missed | Goes away when |
-|---|---|---|---|---|---|---|---|
-
-Fill it from the code, not from one picture. The empty cells are usually the problems: a cue that answers no question, one that never goes away, two that land in the same place.
+- a cue whose `question` you can't write down;
+- a `warning` or `notice` without a real `leaves`;
+- two elements that answer the same question;
+- something the game tells only through a world cue, such as breath in the cold, that the HUD would repeat.
 
 ## Reading speed
 
@@ -39,13 +41,13 @@ If many cues sit in the strongest row, none of them stands out. Go back to the c
 ## The view
 
 - Keep the middle clear while the player walks, aims or watches. Put a prompt beside the thing it is about, or just below the centre, not on top of it.
-- `measure.py` reports how much of the view and of its middle is covered. As a start for first-person games, question more than about 3% with nothing going on, or anything in the middle beyond the aiming dot. While choosing from a list, question more than about 10%. These are rules of thumb. What matters more is whether the thing being looked at is still visible.
+- `measure` reports how much of the view and of its middle is covered. As a start for first-person games, question more than about 3% with nothing going on, or anything in the middle beyond the aiming dot. While choosing from a list, question more than about 10%. These are rules of thumb. What matters more is whether the thing being looked at is still visible.
 - Compare before and after a change. Coverage tends to creep up.
 - On an ultrawide screen, readings in the far corners are a long way from the eye. Keep them within a centred area, unless the game wants them at the edge.
 
 ## When several come at once
 
-Stage the worst honest moment: hurt, cold, carrying too much, looking at something usable, with a notice arriving. Then check:
+Write a scenario for the worst honest moment: hurt, cold, carrying too much, looking at something usable, with a notice arriving. Then check:
 
 - There is one order of importance, and the screen shows it.
 - Nothing overlaps, and nothing jumps when another cue appears or leaves.
@@ -74,11 +76,11 @@ World colours change, so text needs its own ground. From safest to weakest: a so
 
 ## More than colour and sight
 
-Never let colour alone carry meaning: add a shape, a word or a place. Look at the grey sheet to check. Pair a dangerous cue with sound if the game has sound, and make sure it still works with sound off. Give motion a reason, and let players turn off shaking, flashing and pulsing.
+Never let colour alone carry meaning: add a shape, a word or a place. Look at `sheet <surface> <variant> --gray` to check. Pair a dangerous cue with sound if the game has sound, and make sure it still works with sound off. Give motion a reason, and let players turn off shaking, flashing and pulsing.
 
 ## Key prompts
 
-- Show the key printed on the player's own keyboard, read from the binding. Never type a letter into the text.
+- Show the key printed on the player's own keyboard, read from the binding. Never type a letter into the text. Most engines name keys by their place on a US keyboard, so a player in France or Turkey gets told the wrong one. `engines.md` says how to ask.
 - Offer a key only while it works. Show one key for one action.
 - Say what the action does in the game's words: "Drink", not "Interact".
 - Teaching prompts fade once the player has used them. When, and whether they come back, is for the owner.

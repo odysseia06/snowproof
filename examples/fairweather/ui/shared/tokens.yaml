@@ -1,0 +1,22 @@
+colours:
+  paper: "#f6eedd"
+  paper-deep: "#e9dcc0"
+  manila: "#e8c98f"
+  ink: "#16264a"
+  ink-soft: "#42527a"
+  blue: "#2257a5"
+  red: "#c32b21"
+  red-deep: "#8f1a14"
+  refused: "#5f6b84"
+type:
+  place: {font: Josefin Sans, weight: 700, size: 50, spacing: 0.055, case: upper}
+  title: {font: Josefin Sans, weight: 700, size: 32, spacing: 0.05, case: upper}
+  label: {font: Josefin Sans, weight: 700, size: 21, spacing: 0.09, case: upper}
+  figure: {font: Cooper Hewitt, weight: 800, size: 54}
+  order: {font: Cooper Hewitt, weight: 800, size: 32}
+  text: {font: Cooper Hewitt, weight: 700, size: 24}
+  hand: {font: Spectral, weight: 600, size: 25, style: italic}
+motion:
+  stamp: 120
+  cancel: 180
+  alarm: 220

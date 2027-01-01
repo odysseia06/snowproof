@@ -1,4 +1,2 @@
 __pycache__/
-.godot/
-*.uid
-/captures/
+examples/fairweather/scene/cache/

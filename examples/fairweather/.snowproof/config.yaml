@@ -1,0 +1,19 @@
+# the folder with the three layers of every surface
+design: ui
+# which patterns `discover` uses: unity, unreal, godot, bevy, gamemaker, love, web, dotnet
+engine: web
+# the picture sizes the game has to work at
+sizes:
+- 1280x720
+- 1920x1080
+- 2560x1080
+# input action: the label a mockup shows, such as `use: E`. The game reads the real one from the player's keyboard
+keys:
+  use: E
+  ballast: Q
+  patch: F
+  chart: M
+  back: Esc
+  choose: "A D"
+# the command that stages moments in the game. {plan} is the file with the moments, {out} the folder for the pictures
+capture: null

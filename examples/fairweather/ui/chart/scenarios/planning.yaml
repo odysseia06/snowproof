@@ -1,0 +1,58 @@
+scenario: planning
+about: The chart is open and the ship flies on
+light: paper
+frame: frames/morning.webp
+steps:
+  - step: reachable
+    do: Open the chart with letters for three towns and choose Carrow
+    state: {now: "13:20", gas: 54, letters: null, forecast: true, chosen: carrow, course: hollin}  # letters: null stands for the usual sack
+    shows:
+      map: {says: [Hollin, Carrow, Saint Brae, Ostrel], chosen: carrow, course: hollin}
+      sack:
+        says: [Hollin, "13:42", Saint Brae, "13:55", Carrow, "14:10", 27 letters]
+        rows:
+          - {town: hollin, name: Hollin, letters: 12, due: "13:42", left: 22 min}
+          - {town: brae, name: Saint Brae, letters: 6, due: "13:55", left: 35 min}
+          - {town: carrow, name: Carrow, letters: 9, due: "14:10", left: 50 min}
+      town: {says: [Carrow, 11 km, 24 min, "14 %", "54 %", 26 min early, gas sold here], need: 14, have: 54, late: false, refill: true, km: 11 km, time: 24 min, arrive: 26 min early}
+      weather: {says: [Storm from the west, "about 15:00"]}
+      choose: {says: Choose a town}
+      set-course: {says: Set course}
+      close: {says: Back to the ship}
+  - step: late
+    do: Choose Saint Brae
+    state: {chosen: brae}
+    shows:
+      map: {says: [Hollin, Carrow, Saint Brae, Ostrel], chosen: brae, course: hollin}
+      town: {says: [Saint Brae, 17 km, 50 min, "23 %", "54 %", 15 min late, no gas here], need: 23, have: 54, late: true, refill: false, km: 17 km, time: 50 min, arrive: 15 min late}
+  - step: too-far
+    do: Choose Ostrel
+    state: {chosen: ostrel}
+    shows:
+      map: {says: [Hollin, Carrow, Saint Brae, Ostrel], chosen: ostrel, course: hollin}
+      town: {says: [Ostrel, 34 km, 1 h 15, "61 %", "54 %", no letters, gas sold here], need: 61, have: 54, late: false, refill: true, km: 34 km, time: 1 h 15, arrive: no letters}
+      set-course: {says: Set course, blocked: not-enough-gas}
+  - step: empty
+    do: Open the chart with an empty sack, before anyone has reported
+    state: {letters: [], chosen: hollin, course: null, forecast: null}
+    hides: [weather]
+    shows:
+      map: {says: [Hollin, Carrow, Saint Brae, Ostrel], chosen: hollin, course: null}
+      sack: {says: [The sack is empty, Ask at a town], state: empty, rows: []}
+      town: {says: [Hollin, 6 km, 14 min, "8 %", "54 %", no letters, gas sold here], need: 8, have: 54, late: false, refill: true, km: 6 km, time: 14 min, arrive: no letters}
+      set-course: {says: Set course}
+  - step: current
+    do: Choose the town the ship is already flying to
+    state: {letters: null, forecast: true, chosen: hollin, course: hollin}
+    hides: [set-course]
+    shows:
+      map: {says: [Hollin, Carrow, Saint Brae, Ostrel], chosen: hollin, course: hollin}
+      sack:
+        says: [Hollin, "13:42", 27 letters]
+        state: normal
+        rows:
+          - {town: hollin, name: Hollin, letters: 12, due: "13:42", left: 22 min}
+          - {town: brae, name: Saint Brae, letters: 6, due: "13:55", left: 35 min}
+          - {town: carrow, name: Carrow, letters: 9, due: "14:10", left: 50 min}
+      town: {says: [Hollin, 6 km, 14 min, "8 %", "54 %", 8 min early, gas sold here], need: 8, have: 54, late: false, refill: true, km: 6 km, time: 14 min, arrive: 8 min early}
+      weather: {says: [Storm from the west, "about 15:00"]}

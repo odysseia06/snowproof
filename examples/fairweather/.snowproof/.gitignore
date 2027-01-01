@@ -1,0 +1,7 @@
+# Made again at any time. Everything else in .snowproof belongs in git.
+runs/
+scope/
+scope.yaml
+replaced/
+found.yaml
+board.html

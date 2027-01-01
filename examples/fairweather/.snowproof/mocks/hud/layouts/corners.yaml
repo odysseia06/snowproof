@@ -1,0 +1,56 @@
+# Turned down: it frees the top of the screen, but the pilot's eye has to travel from corner to corner,
+# and the height stands where the mooring mast comes into view.
+surface: hud
+base: [1920, 1080]
+scale: smallest
+safe: 40
+centred: "16:9"
+clear: [820, 420]
+regions:
+  course:
+    at: bottom-left
+    size: [820, 124]
+    holds: [post]
+  ladder:
+    at: right
+    size: [290, 620]
+    holds: [height]
+  danger:
+    at: top
+    size: [820, 140]
+    flow: row
+    gap: 16
+    holds: [tear, sinking]
+  hands:
+    at: top
+    offset: [0, 150]
+    size: [900, 92]
+    flow: row
+    gap: 16
+    holds: [patch, drop-ballast]
+  flight:
+    at: bottom-left
+    offset: [0, -140]
+    size: [600, 150]
+    flow: row
+    gap: 14
+    holds: [wind, speed]
+  stores:
+    at: bottom-right
+    size: [700, 150]
+    flow: row
+    gap: 14
+    holds: [gas, ballast]
+  mooring:
+    at: world
+    beside: mast
+    side: right
+    offset: [46, 0]
+    size: [400, 180]
+    align: start
+    gap: 12
+    holds: [mast, throw-line]
+  messages:
+    at: top-left
+    size: [470, 130]
+    holds: [news]

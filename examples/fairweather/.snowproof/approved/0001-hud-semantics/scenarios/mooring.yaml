@@ -1,0 +1,39 @@
+scenario: mooring
+about: Coming in to the mast at Hollin over snow
+light: noon on snow
+frame: frames/noon.webp
+world: {mast: [0.655, 0.61]}
+steps:
+  - step: too-fast
+    do: Come within 40 m of the mast at 5 m/s
+    state: {height: 1840, gas: 78, sacks: 7, speed: 5, mast: 34, town: Hollin, due: 2, bearing: 20, wind: {from: 8, strength: 6}}
+    shows:
+      height: {says: "1,840 m", value: 1840}
+      gas: {says: ["78 %", steady], value: 78, trend: steady}
+      ballast: {says: "7 of 8", value: 7}
+      speed: {says: "5 m/s", value: 5}
+      wind: {says: ["6 m/s", from ahead], value: 6, from: 8}
+      post: {says: [Hollin, "34 m", 2 min early], bearing: 20, margin: 2}
+      mast: {says: [Hollin, "34 m"]}
+      throw-line: {says: Throw the line, blocked: too-fast}
+  - step: slow-enough
+    do: Slow to 2 m/s
+    state: {speed: 2, mast: 21}
+    shows:
+      speed: {says: "2 m/s", value: 2}
+      post: {says: [Hollin, "21 m", 2 min early], bearing: 20, margin: 2}
+      mast: {says: [Hollin, "21 m"]}
+      throw-line: {says: Throw the line}
+  - step: throwing
+    do: Hold the key for 0.6 s
+    state: {throwing: 0.6}
+    shows:
+      throw-line: {says: Throw the line, state: busy, progress: 0.6}
+  - step: moored
+    do: Hold it to the end
+    state: {moored: true, throwing: 0, speed: 0, mast: 0, notice: {text: Moored at Hollin, letters: 12}}
+    hides: [throw-line, mast]
+    shows:
+      speed: {says: "0 m/s", value: 0}
+      post: {says: [Hollin, moored, 2 min early], bearing: 20, margin: 2}
+      news: {says: [Moored at Hollin, 12 letters handed over]}

@@ -1,0 +1,37 @@
+surface: chart
+base: [1920, 1080]
+scale: smallest
+safe: 40
+centred: "16:9"
+regions:
+  sheet:
+    at: centre
+    size: [fill, fill]
+    align: stretch
+    holds: [map]
+    over: true
+  owed:
+    at: top-left
+    offset: [44, 44]
+    size: [400, 700]
+    holds: [sack]
+  weighed:
+    at: top-right
+    offset: [-44, 44]
+    size: [440, 820]
+    align: stretch
+    gap: 18
+    holds: [town, set-course]
+  report:
+    at: bottom-left
+    offset: [44, -44]
+    size: [480, 164]
+    holds: [weather]
+  keys:
+    at: bottom-right
+    offset: [-44, -44]
+    size: [640, 64]
+    flow: row
+    gap: 14
+    holds: [choose, close]
+focus: [choose, set-course, close]

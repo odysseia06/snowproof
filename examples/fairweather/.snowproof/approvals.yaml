@@ -1,0 +1,379 @@
+# What the owner approved, in order. Written by snowproof.py; add to it only through the tool.
+log:
+- id: 1
+  'on': '2027-01-01'
+  did: approve
+  surface: hud
+  layer: semantics
+  said: Approved as part of the example
+  parts:
+    height: d5d05f5064
+    gas: 568d89391a
+    ballast: 353e6bd874
+    speed: a35c5139e3
+    wind: 67a4457544
+    post: 55fb15e785
+    tear: 37c43a732e
+    sinking: 9728f58495
+    patch: 2512cd58a5
+    drop-ballast: f7dad50892
+    throw-line: 32033e6899
+    mast: fc25361cf8
+    news: 32323939a2
+    (scenario cruise): 93074b58d6
+    (scenario mooring): 00a469101f
+    (scenario torn): d2db656c9c
+  sources:
+    height: 9eeb76d7ba
+    gas: fc8bb243e4
+    ballast: 9eeb76d7ba
+    speed: 9eeb76d7ba
+    wind: 948a590351
+    post: b70a1304c1
+    tear: 7f47d3b2f3
+    sinking: 486f1f9d7e
+    patch: 600eb836ee
+    drop-ballast: 600eb836ee
+    throw-line: 600eb836ee
+    mast: 948a590351
+    news: 948a590351
+- id: 2
+  'on': '2027-01-01'
+  did: approve
+  surface: chart
+  layer: semantics
+  said: Approved as part of the example
+  parts:
+    map: 849ffcfb6e
+    sack: 197ae5c6d1
+    town: 8a40316bf5
+    weather: 50cea9e163
+    choose: 5c7bb7fde7
+    set-course: 9f7f7d3d7d
+    close: 45d0aeb09c
+    (screen): 9d9e4bbf04
+    (scenario planning): bd873d2910
+  sources:
+    map: cdd7410a7e
+    sack: 234e6647da
+    town: 49d4302c85
+    weather: a223081663
+    choose: cdd7410a7e
+    set-course: efb3882937
+- id: 3
+  'on': '2027-01-01'
+  did: approve
+  surface: hud
+  layer: layout
+  said: Approved as part of the example
+  parts:
+    ladder: f5fdb97999
+    course: 4619ab626c
+    danger: '1144378190'
+    hands: 4fc4435b5d
+    ship: 40770f44d3
+    mooring: 980e398375
+    messages: cfe76f8422
+    (frame): 4f229e1be8
+  against:
+    ladder:
+      semantics height: 31111ed019
+    course:
+      semantics post: bf111ad827
+    danger:
+      semantics tear: 01edf3d0e8
+      semantics sinking: ec23259203
+    hands:
+      semantics patch: c6a61249ad
+      semantics drop-ballast: df193deebd
+    ship:
+      semantics wind: 2ce4c091aa
+      semantics speed: e69266caae
+      semantics gas: 9b8eb53bfd
+      semantics ballast: e49145d018
+    mooring:
+      semantics mast: 408b233c74
+      semantics throw-line: 836f3b5b67
+    messages:
+      semantics news: 16e8654c06
+- id: 4
+  'on': '2027-01-01'
+  did: approve
+  surface: chart
+  layer: layout
+  said: Approved as part of the example
+  parts:
+    sheet: ae1fdc1aba
+    owed: e3adbb38e2
+    weighed: bb59fcad20
+    report: e57dbf8811
+    keys: 81bc2b7f0b
+    (frame): ec951416a8
+  against:
+    sheet:
+      semantics map: 5b07c375c5
+    owed:
+      semantics sack: 87b2fe5992
+    weighed:
+      semantics town: 5be6b1f794
+      semantics set-course: b83dde1d78
+    report:
+      semantics weather: 63d8e0e2ea
+    keys:
+      semantics choose: 38483d6044
+      semantics close: 0d81c71d50
+- id: 5
+  'on': '2027-01-01'
+  did: approve
+  surface: shared
+  layer: art
+  said: Approved as part of the example
+  parts:
+    token colours.paper: 0fc96870bc
+    token colours.paper-deep: ee4906da1f
+    token colours.manila: 30018fd8ea
+    token colours.ink: bff56b4b8c
+    token colours.ink-soft: e0866cbfd1
+    token colours.blue: d525c1b574
+    token colours.red: 91ad14e698
+    token colours.red-deep: f66dfd94e6
+    token colours.refused: 020cb1fa4f
+    token type.place: 5750a6d09a
+    token type.title: 27c9b24b8d
+    token type.label: c007a97e9b
+    token type.figure: '3339949093'
+    token type.order: 45acce67da
+    token type.text: 481fb0f522
+    token type.hand: 2c07865f72
+    token motion.stamp: 2abaca4911
+    token motion.cancel: 7b69759630
+    token motion.alarm: 36790ecd55
+    component letter: 27047bff56
+    component ticket: c7bb604b4c
+    component rule: 8f61937112
+    component order: 883b62dbb3
+    component alarm: 6ef12825cb
+    component tag: 4cb3e1cd54
+    component slip: 711ff10dae
+    component card: f5cd438b09
+    component sheet: 2e394d3f18
+    component hint: e7df26706f
+    (design system): 74f2153477
+- id: 6
+  'on': '2027-01-01'
+  did: approve
+  surface: hud
+  layer: art
+  said: Approved as part of the example
+  parts:
+    height: 32c2da59f0
+    gas: acb1aa88cf
+    ballast: 7210af35da
+    speed: f970402f80
+    wind: c678f106d8
+    post: 4e1f87711c
+    tear: fb585a1707
+    sinking: fb585a1707
+    patch: 50374ce6f7
+    drop-ballast: 50374ce6f7
+    throw-line: 50374ce6f7
+    mast: d2001e5af9
+    news: 8d94284090
+    (text): 546b77a39b
+    (mock): 9a7a334a66
+  against:
+    height:
+      semantics height: 31111ed019
+      layout ladder: f5fdb97999
+      token colours.blue: d525c1b574
+      token colours.ink: bff56b4b8c
+      token colours.paper: 0fc96870bc
+      token type.figure: '3339949093'
+    gas:
+      semantics gas: 9b8eb53bfd
+      layout ship: 40770f44d3
+      token colours.ink: bff56b4b8c
+      token colours.ink-soft: e0866cbfd1
+      token colours.paper: 0fc96870bc
+      token colours.red: 91ad14e698
+      token type.figure: '3339949093'
+      token type.hand: 2c07865f72
+      token type.label: c007a97e9b
+    ballast:
+      semantics ballast: e49145d018
+      layout ship: 40770f44d3
+      token colours.ink: bff56b4b8c
+      token colours.ink-soft: e0866cbfd1
+      token colours.paper: 0fc96870bc
+      token colours.red: 91ad14e698
+      token type.figure: '3339949093'
+      token type.hand: 2c07865f72
+      token type.label: c007a97e9b
+    speed:
+      semantics speed: e69266caae
+      layout ship: 40770f44d3
+      token colours.ink: bff56b4b8c
+      token colours.ink-soft: e0866cbfd1
+      token colours.paper: 0fc96870bc
+      token colours.red: 91ad14e698
+      token type.figure: '3339949093'
+      token type.hand: 2c07865f72
+      token type.label: c007a97e9b
+    wind:
+      semantics wind: 2ce4c091aa
+      layout ship: 40770f44d3
+      token colours.blue: d525c1b574
+      token colours.ink: bff56b4b8c
+      token colours.ink-soft: e0866cbfd1
+      token colours.paper: 0fc96870bc
+      token colours.red: 91ad14e698
+      token type.figure: '3339949093'
+      token type.hand: 2c07865f72
+      token type.label: c007a97e9b
+    post:
+      semantics post: bf111ad827
+      layout course: 4619ab626c
+      token colours.blue: d525c1b574
+      token colours.ink: bff56b4b8c
+      token colours.ink-soft: e0866cbfd1
+      token colours.paper: 0fc96870bc
+      token colours.red: 91ad14e698
+      token type.place: 5750a6d09a
+    tear:
+      semantics tear: 01edf3d0e8
+      layout danger: '1144378190'
+      token colours.red: 91ad14e698
+      token colours.red-deep: f66dfd94e6
+      token type.order: 45acce67da
+      token type.title: 27c9b24b8d
+    sinking:
+      semantics sinking: ec23259203
+      layout danger: '1144378190'
+      token colours.red: 91ad14e698
+      token colours.red-deep: f66dfd94e6
+      token type.order: 45acce67da
+      token type.title: 27c9b24b8d
+    patch:
+      semantics patch: c6a61249ad
+      layout hands: 4fc4435b5d
+      token colours.blue: d525c1b574
+      token colours.ink: bff56b4b8c
+      token colours.ink-soft: e0866cbfd1
+      token colours.paper: 0fc96870bc
+      token colours.refused: 020cb1fa4f
+      token type.order: 45acce67da
+      token type.text: 481fb0f522
+    drop-ballast:
+      semantics drop-ballast: df193deebd
+      layout hands: 4fc4435b5d
+      token colours.blue: d525c1b574
+      token colours.ink: bff56b4b8c
+      token colours.ink-soft: e0866cbfd1
+      token colours.paper: 0fc96870bc
+      token colours.refused: 020cb1fa4f
+      token type.order: 45acce67da
+      token type.text: 481fb0f522
+    throw-line:
+      semantics throw-line: 836f3b5b67
+      layout mooring: 980e398375
+      token colours.blue: d525c1b574
+      token colours.ink: bff56b4b8c
+      token colours.ink-soft: e0866cbfd1
+      token colours.paper: 0fc96870bc
+      token colours.refused: 020cb1fa4f
+      token type.order: 45acce67da
+      token type.text: 481fb0f522
+    mast:
+      semantics mast: 408b233c74
+      layout mooring: 980e398375
+      token colours.ink: bff56b4b8c
+      token colours.manila: 30018fd8ea
+      token colours.paper: 0fc96870bc
+      token type.hand: 2c07865f72
+      token type.order: 45acce67da
+      token type.title: 27c9b24b8d
+    news:
+      semantics news: 16e8654c06
+      layout messages: cfe76f8422
+      token colours.blue: d525c1b574
+      token colours.ink: bff56b4b8c
+      token colours.paper: 0fc96870bc
+      token type.hand: 2c07865f72
+      token type.order: 45acce67da
+- id: 7
+  'on': '2027-01-01'
+  did: approve
+  surface: chart
+  layer: art
+  said: Approved as part of the example
+  parts:
+    map: 386b18bb93
+    sack: 45c4fb55ed
+    town: 804e7b5c6a
+    weather: 1c6923d211
+    choose: 848dd0adb8
+    set-course: 50374ce6f7
+    close: 848dd0adb8
+    (text): 62c7c7f5ae
+    (mock): 335a6b0689
+  against:
+    map:
+      semantics map: 5b07c375c5
+      layout sheet: ae1fdc1aba
+      token colours.blue: d525c1b574
+      token colours.ink: bff56b4b8c
+      token colours.paper: 0fc96870bc
+      token type.hand: 2c07865f72
+      token type.title: 27c9b24b8d
+    sack:
+      semantics sack: 87b2fe5992
+      layout owed: e3adbb38e2
+      token colours.ink: bff56b4b8c
+      token colours.manila: 30018fd8ea
+      token colours.paper: 0fc96870bc
+      token type.hand: 2c07865f72
+      token type.order: 45acce67da
+      token type.title: 27c9b24b8d
+    town:
+      semantics town: 5be6b1f794
+      layout weighed: bb59fcad20
+      token colours.blue: d525c1b574
+      token colours.ink: bff56b4b8c
+      token colours.ink-soft: e0866cbfd1
+      token colours.paper: 0fc96870bc
+      token colours.red: 91ad14e698
+      token type.hand: 2c07865f72
+      token type.place: 5750a6d09a
+      token type.text: 481fb0f522
+    weather:
+      semantics weather: 63d8e0e2ea
+      layout report: e57dbf8811
+      token colours.blue: d525c1b574
+      token colours.ink: bff56b4b8c
+      token colours.paper: 0fc96870bc
+      token type.hand: 2c07865f72
+      token type.order: 45acce67da
+    choose:
+      semantics choose: 38483d6044
+      layout keys: 81bc2b7f0b
+      token colours.blue: d525c1b574
+      token colours.ink: bff56b4b8c
+      token colours.paper: 0fc96870bc
+      token type.text: 481fb0f522
+    set-course:
+      semantics set-course: b83dde1d78
+      layout weighed: bb59fcad20
+      token colours.blue: d525c1b574
+      token colours.ink: bff56b4b8c
+      token colours.ink-soft: e0866cbfd1
+      token colours.paper: 0fc96870bc
+      token colours.refused: 020cb1fa4f
+      token type.order: 45acce67da
+      token type.text: 481fb0f522
+    close:
+      semantics close: 0d81c71d50
+      layout keys: 81bc2b7f0b
+      token colours.blue: d525c1b574
+      token colours.ink: bff56b4b8c
+      token colours.paper: 0fc96870bc
+      token type.text: 481fb0f522

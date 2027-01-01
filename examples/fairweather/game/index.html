@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Fairweather</title>
+<link rel="stylesheet" href="ui/tokens.css"><link rel="stylesheet" href="ui/hud.css"><link rel="stylesheet" href="ui/chart.css"><link rel="stylesheet" href="ui/place.css">
+<div id="world"></div>
+<div id="stage">
+  <div id="hud"><div data-region="ladder"></div><div data-region="course"></div><div data-region="danger"></div><div data-region="hands"></div><div data-region="ship"></div><div data-region="mooring"></div><div data-region="messages"></div></div>
+  <div id="chart" hidden><div data-region="sheet"></div><div data-region="owed"></div><div data-region="weighed"></div><div data-region="report"></div><div data-region="keys"></div></div>
+</div>
+<div id="title">1 calm morning &nbsp; 2 landing &nbsp; 3 storm &nbsp;·&nbsp; W S faster, slower &nbsp; M chart</div>
+<script>
+  // The drawings are plain scripts that hand their parts to art(). The game keeps them, a mockup page shows them at once.
+  window.DRAWINGS = {};
+  window.MASTS = { morning: [0.6906, 0.315], noon: [0.655, 0.61] };
+  window.art = (parts) => { DRAWINGS[DRAWINGS.hud ? "chart" : "hud"] = parts; };
+</script>
+<script src="ui/hud.js"></script><script src="ui/chart.js"></script>
+<script type="module" src="play.js"></script>

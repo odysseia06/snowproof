@@ -1,12 +1,21 @@
 {
   "name": "snowproof",
-  "version": "0.1.0",
-  "description": "Design, build and review game interfaces: HUD, prompts, inventory, crafting, maps, menus and management screens. Takes pictures of a running Godot game and measures how readable the text is.",
+  "version": "0.2.0",
+  "description": "Design, build, test and review game interfaces in any engine: HUD, prompts, inventory, crafting, maps, menus and management screens. Meaning, layout and art are approved one by one, and the running game is checked against them.",
   "author": {
     "name": "Snowproof contributors"
   },
   "homepage": "https://github.com/odysseia06/snowproof",
   "repository": "https://github.com/odysseia06/snowproof",
   "license": "MIT",
-  "keywords": ["game-ui", "hud", "godot", "game-development", "accessibility"]
+  "keywords": [
+    "game-ui",
+    "hud",
+    "game-development",
+    "unity",
+    "unreal",
+    "godot",
+    "ui-testing",
+    "accessibility"
+  ]
 }
