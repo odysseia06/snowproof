@@ -52,6 +52,22 @@ The grey pages show every element as a plain box in its region, in every moment 
 
 Opened in a browser, `.snowproof/mocks/hud/grey.html` steps through the moments with the arrow keys. H hides the interface, L outlines the regions.
 
+## Other ways to play
+
+Everyone has the sizes, but some play with a gamepad, in another language, or with everything larger. Name what the game supports, or will support, in `.snowproof/config.yaml`:
+
+```yaml
+settings:
+  gamepad: {keys: {use: A, back: B}}     # other labels on the prompts
+  large: {scale: 1.25}                   # the whole interface larger. The clear middle stays as it is
+  german: {words: lang/de.json}          # the game's own translations: {"Throw the line": "Leine werfen", "{} letters": "{} Briefe"}
+  longer: {longer: 1.35}                 # before there are translations: every word a third longer
+```
+
+`shoot hud --mock grey --with all --check` draws every moment once more for each, and holds it to the same rules. In a words file, `{}` stands for a number or a name and the first entry that fits is used. `"1,234.5": "1.234,5"` says how numbers are written. `check` lists texts that have no translation. Words that only a drawing knows, such as a caption, go through `v.word("Wind")`.
+
+If something doesn't fit, change the region or the words. Don't shrink the letters for one language.
+
 ## More than one layout
 
 When the arrangement is open, write two or three variants against the same approved meaning, as `.snowproof/mocks/hud/layouts/<name>.yaml`. They should differ in an idea, such as "everything at the ship" and "everything in one strip", not by a few pixels.

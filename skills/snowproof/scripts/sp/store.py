@@ -1,5 +1,6 @@
 """The design files, the approvals, and how they are read."""
 
+import copy
 import datetime
 import hashlib
 import json
@@ -161,7 +162,63 @@ class Shared:
         return fits[0] if len(fits) == 1 else None
 
 
+class Setting:
+    """Another way of playing, from `settings` in config.yaml: a gamepad, larger text, another language."""
+    FIELDS = ("keys", "scale", "words", "longer")
+    NUMBER = "1,234.5"  # Its translation in the words file says how the language writes numbers.
+
+    def __init__(self, project, name):
+        given = (project.config.get("settings") or {}).get(name)
+        if not isinstance(given, dict):
+            known = ", ".join(project.config.get("settings") or {}) or "none"
+            raise Stop(f"No setting called {name} in .snowproof/config.yaml. There are: {known}")
+        self.name, self.given = name, given
+        self.keys, self.scale, self.longer = given.get("keys") or {}, float(given.get("scale") or 1), float(given.get("longer") or 1)
+        self.table, self.unknown = {}, []
+        if given.get("words"):
+            path = project.root / given["words"]
+            if not path.exists():
+                raise Stop(f"{given['words']}, the words of the setting {name}, doesn't exist.")
+            self.table = {str(k): str(v) for k, v in (load_yaml(read(path), path) or {}).items()}
+        self.patterns = [(re.compile(re.escape(k).replace(r"\{\}", "(.+?)")), v) for k, v in self.table.items() if "{}" in k]
+
+    def word(self, text):
+        """A text as this setting shows it. `word` in mock.js does the same."""
+        text = str(text)
+        said = self.table.get(text)
+        for pattern, form in self.patterns if said is None else []:
+            fits = pattern.fullmatch(text)
+            if fits:
+                said = form
+                for part in fits.groups():
+                    said = said.replace("{}", part, 1)
+                break
+        if said is None:
+            if self.table and re.search(r"[^\W\d_]{3}", text) and text not in self.unknown:
+                self.unknown.append(text)
+            said = text
+        if self.NUMBER in self.table:
+            thousand, point = self.table[self.NUMBER][1], self.table[self.NUMBER][5]
+            said = re.sub(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+", lambda n: n[0].translate({ord(","): thousand, ord("."): point}), said)
+        if self.longer > 1:
+            said = re.sub(r"[^\W\d_]{3,}", lambda w: w[0] + w[0][-1] * max(1, int(len(w[0]) * (self.longer - 1) + 0.5)), said)
+        return said
+
+    def element(self, entry):
+        """An entry of layer 1 with the words a player reads in it."""
+        if not isinstance(entry, dict):
+            return entry
+        blocked = {k: {**v, "says": self.word(v["says"])} if isinstance(v, dict) and v.get("says") else v for k, v in (entry.get("blocked") or {}).items()}
+        return {**entry, **{k: self.word(entry[k]) for k in ("verb", "gesture") if entry.get(k)}, **({"blocked": blocked} if blocked else {})}
+
+    def shows(self, value):
+        says = value.get("says")
+        return value if says is None else {**value, "says": [self.word(t) for t in says] if isinstance(says, list) else self.word(says)}
+
+
 class Project:
+    setting = None  # Set in the view that `under` returns.
+
     def __init__(self, root):
         self.root = root
         self.state = root / ".snowproof"
@@ -170,6 +227,18 @@ class Project:
         self.ui = root / self.config.get("design", "ui")
         self.shared = Shared(self.ui / "shared")
         self._layers = {}
+
+    def under(self, name):
+        """The same project as it is played with one of the settings in config.yaml."""
+        if not name:
+            return self
+        view = copy.copy(self)
+        view.setting = Setting(self, name)
+        view.config = {**self.config, "keys": {**(self.config.get("keys") or {}), **view.setting.keys}}
+        return view
+
+    def settings(self):
+        return list(self.config.get("settings") or {})
 
     @classmethod
     def find(cls, start=None):
@@ -214,7 +283,8 @@ class Project:
 
     def elements(self, surface):
         found = self.layer(surface, "semantics")
-        return dict((found.data.get("elements") or {})) if found else {}
+        entries = dict((found.data.get("elements") or {})) if found else {}
+        return {k: self.setting.element(v) for k, v in entries.items()} if self.setting else entries
 
     def questions(self, surface):
         found = self.layer(surface, "semantics")
@@ -262,7 +332,9 @@ class Project:
                     "about": step.get("about") or step.get("do") or data.get("about", ""), "do": step.get("do"), "anew": bool(step.get("anew")),
                     "light": step.get("light") or data.get("light", ""), "frame": step.get("frame") or data.get("frame"),
                     "scene": step.get("scene") or data.get("scene"), "state": dict(state), "steps": steps, "world": dict(world),
-                    "shows": {k: dict(v) for k, v in shows.items()}, "file": path, "index": index})
+                    "shows": {k: self.setting.shows(v) if self.setting else dict(v) for k, v in shows.items()}, "file": path, "index": index,
+                    **({"happens": step["happens"] or []} if "happens" in step else {}),
+                    **({"with": {"name": self.setting.name, **self.setting.given}} if self.setting else {})})
         return moments
 
 
@@ -294,7 +366,7 @@ def told(scenario):
     steps = {}
     for index, step in enumerate(scenario.get("steps") or [], 1):
         shows = {name: {k: v for k, v in shown(value).items() if k in ("says", "state", "blocked")} for name, value in (step.get("shows") or {}).items()}
-        steps[str(step.get("step", index))] = {**{k: step[k] for k in ("do", "anew", "hides") if k in step}, "shows": shows}
+        steps[str(step.get("step", index))] = {**{k: step[k] for k in ("do", "anew", "hides", "happens") if k in step}, "shows": shows}
     return steps
 
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Settings: every moment can also be drawn and checked with gamepad labels, a larger interface, another language, or longer words (`shoot hud --with german,large`).
+- Events: a moment can say what the game must do, or that it must do nothing (`happens`). The adapters for Unity, Unreal and Godot and the browser games can report it.
+- `check` finds words on a map or another ground that disappear behind what stands on it.
+- Pictures no longer keep a wrong typeface when a local server turns away a font: the moment is drawn again.
+- Fairweather speaks German, has a larger interface, and its moments go through the game's own rules.
+
 ## 0.2.0
 
 Rebuilt. Snowproof now works with any engine and keeps a project's interface decisions in the game's own repository.

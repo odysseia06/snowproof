@@ -4,7 +4,7 @@ export const TOWNS = {
   hollin: { name: "Hollin", at: [0.584, 0.485], km: 6.2, gas: 8, refill: true },
   carrow: { name: "Carrow", at: [0.478, 0.68], km: 11, gas: 14, refill: true },
   brae: { name: "Saint Brae", at: [0.671, 0.715], km: 17, gas: 23, refill: false, headwind: true },
-  ostrel: { name: "Ostrel", at: [0.293, 0.286], km: 34, gas: 61, refill: true },
+  ostrel: { name: "Ostrel", at: [0.342, 0.171], km: 34, gas: 61, refill: true },
 };
 
 export class Post {

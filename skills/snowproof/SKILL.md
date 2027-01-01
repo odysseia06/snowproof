@@ -85,6 +85,7 @@ A scenario is a list of repeatable moments. The same moments are drawn by every 
 | `shoot hud --mock grey` | What does the layout look like with no art at all? |
 | `shoot hud --mock a --mock b --check` | Do these looks still show what was agreed, where it was agreed? |
 | `shoot hud --game --check` | Does the real game? A prompt that stays after its action is done fails here, and what stands apart from the approved mockup is pointed out. |
+| `shoot hud --mock a --with german,large` | Does it still hold in another language, larger, or on a gamepad? They are named under `settings` in the config |
 | `measure` | Can it be read? Contrast right behind the letters, size, clipping, share of the view covered |
 | `sheet hud a --weak` | The worst texts, enlarged |
 | `sheet hud game --beside a` | Is the game drawn as finely as the mockup? Each element of both, enlarged |
@@ -112,7 +113,7 @@ Inside a game, use this skill and not one made for web pages, such as Impeccable
 
 ## Before you say it is done
 
-- You looked at pictures from the running game, at every size and in every light that applies. A mockup or an editor view doesn't count.
+- You looked at pictures from the running game, at every size, in every light and with every setting that applies. A mockup or an editor view doesn't count.
 - `check` and `measure` are clean, or you say what isn't and why.
 - Nothing outside the scope changed.
 - What the owner has not decided is listed as a question, not built.

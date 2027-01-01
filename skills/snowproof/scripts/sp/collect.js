@@ -61,6 +61,7 @@
         says: told(n).replace(/\s+/g, " ").trim(), key: key ? told(key).trim() : "" };
     }),
     inks: [],
+    ...(window.snowproof.events ? { events: window.snowproof.events() } : {}),
     texts: nodes.filter((n) => !n.parentElement.closest("[data-ui]")).flatMap((n) => texts(n, n.dataset.ui)),
   };
 })();

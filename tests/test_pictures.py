@@ -3,7 +3,7 @@
 import json
 import unittest
 
-from helpers import SCRIPTS, Game
+from helpers import ROOT, SCRIPTS, Game
 
 LAYOUT = {"base": [1920, 1080], "safe": 40, "centred": "16:9", "scale": "smallest", "regions": {
     "a": {"at": "top-left", "size": [300, 100], "holds": ["one"]}, "b": {"at": "bottom", "offset": [30, -20], "size": [800, 90], "holds": ["two"]},
@@ -45,6 +45,38 @@ class Records(Game):
             browser.open((self.root / "page.html").as_uri())
             browser.run("1")
             self.assertEqual(browser.lost, ["http://127.0.0.1:9/gone.js"])
+
+    def test_a_moment_that_loses_a_font_is_drawn_again(self):
+        from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+        from threading import Thread
+
+        from sp import shoot
+        from sp.browser import Browser
+        asked = []
+
+        class Busy(SimpleHTTPRequestHandler):
+            def do_GET(self):
+                asked.append(self.path)
+                if self.path == "/late.ttf" and asked.count("/late.ttf") == 1:
+                    return self.connection.close()  # Turned away, as a small server does when many ask at once.
+                super().do_GET()
+
+            def log_message(self, *_):
+                pass
+
+        (self.root / "late.ttf").write_bytes((ROOT / "examples/fairweather/fonts/JosefinSans-Bold.ttf").read_bytes())
+        self.put("page.html", """<style>@font-face{font-family:Late;src:url(late.ttf)}</style><div data-ui="hud.water"></div><script>
+            window.snowproof = {hide() {}, async show() { document.querySelector("div").innerHTML = '<b style="font-family:Late">0 l</b>'; document.body.offsetWidth; await document.fonts.ready; }}</script>""")
+        server = ThreadingHTTPServer(("127.0.0.1", 0), lambda *a: Busy(*a, directory=str(self.root)))
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        Thread(target=server.serve_forever, daemon=True).start()
+        url = f"http://127.0.0.1:{server.server_port}/page.html"
+        with Browser() as browser:
+            shoot.load(browser, url)
+            shoot.draw(browser, url, {"name": "a"}, {})
+            self.assertEqual(browser.run("[...document.fonts].map(f => f.status)"), ["loaded"])
+        self.assertEqual(asked.count("/late.ttf"), 2)
 
     def test_words_on_top_of_words(self):
         from sp import check
@@ -181,6 +213,79 @@ for w, h in plan["sizes"]:
         self.assertIn("its lower part is black", self.run_tool("shoot", "hud", "--game"))
         self.change("capture.py", 'Image.new("RGB", (w, h), (0', 'Image.new("RGB", (w - 9, h), (0')
         self.assertIn("is 1911x1080. The window didn't get the size", self.run_tool("shoot", "hud", "--game", code=1))
+
+
+GERMAN = """{"1,234.5": "1.234,5", "{} l": "{} Liter", "Strain the water": "Wasser filtern", "Needs a cloth": "Braucht ein Tuch", "Moored at {}": "Vertäut in {}"}"""
+
+
+class Settings(Game):
+    """Other ways to play: a gamepad, a larger interface, another language."""
+
+    def setUp(self):
+        super().setUp()
+        self.put("words/de.json", GERMAN)
+        self.change(".snowproof/config.yaml", "keys: {use: E}", "keys: {use: E}\nsettings:\n  pad: {keys: {use: A}}\n  huge: {scale: 1.5}\n  german: {words: words/de.json}\n  long: {longer: 1.5}")
+
+    def test_each_setting_gets_its_own_pictures(self):
+        output = self.run_tool("shoot", "hud", "--with", "all", "--check")
+        for name in ("pad", "huge", "german", "long"):
+            self.assertIn(f"hud grey+{name}: 3 moments at 1920x1080: shows what was agreed", output)
+
+        def says(run, element):
+            data = json.loads((self.root / f".snowproof/runs/hud/{run}/1920x1080/stream.no-cloth.json").read_text(encoding="utf-8"))
+            return next(e for e in data["elements"] if e["id"] == f"hud.{element}")
+        self.assertEqual(says("grey+pad", "strain")["key"], "A")
+        self.assertIn("Wasser filtern · Braucht ein Tuch", says("grey+german", "strain")["says"])
+        self.assertIn("0 Liter", says("grey+german", "water")["says"])
+        self.assertIn("Strainnnn theee waterrrr", says("grey+long", "strain")["says"])
+        self.assertIn("0 with a problem", self.run_tool("measure", "hud", "grey+huge"))
+
+    def test_a_game_that_ignores_the_setting_fails(self):
+        from sp import check
+        project = self.project().under("pad")
+        found = check.record(project, "hud", next(m for m in project.moments("hud") if m["name"] == "stream.ready"), self.record())
+        self.assertIn(("semantics", "strain", "should show the key A, shows E"), found)
+        project = self.project().under("german")
+        found = check.record(project, "hud", next(m for m in project.moments("hud") if m["name"] == "stream.ready"), self.record())
+        self.assertIn("should say 'Wasser filtern', says 'E Strain the water'", [text for _, _, text in found])
+
+    def test_what_is_wrong_in_the_settings(self):
+        self.put("words/de.json", '{"{} l": "{} Liter"}')
+        self.change(".snowproof/config.yaml", "pad: {keys: {use: A}}", "pad: {buttons: {use: A}}")
+        output = self.run_tool("check", code=1)
+        self.assertIn("settings, pad: buttons is not one of", output)
+        self.assertIn("settings, german: has no words for 2 texts: 'Strain the water', 'Needs a cloth'", output)
+        self.assertIn("No setting called brail", self.run_tool("shoot", "hud", "--with", "brail", code=1))
+
+    def test_the_mockup_and_the_check_translate_alike(self):
+        from sp import shoot
+        from sp.browser import Browser
+        folder = shoot.prepare(self.project(), "hud")
+        texts = ["2 l", "1,840 m", "6.2 km", "13:42", "Moored at Hollin", "Strain the water", "Something (else) $&", "1,234,567.8", "Élan für alle"]
+        with Browser() as browser:
+            for name in ("german", "long"):
+                browser.open((folder / "grey.html").as_uri() + f"?bare&with={name}")
+                browser.run(shoot.READY)
+                setting = self.project().under(name).setting
+                self.assertEqual(browser.run(f"{json.dumps(texts)}.map(snowproof.word)"), [setting.word(t) for t in texts])
+        self.assertEqual(self.project().under("german").setting.word("1,840 m"), "1.840 m")
+
+    def test_what_the_game_did(self):
+        from sp import check
+        self.change("ui/hud/scenarios/stream.yaml", "  - step: full\n", "  - step: full\n    happens: [water strained]\n")
+        project = self.project()
+        moment = next(m for m in project.moments("hud") if m["name"] == "stream.full")
+        right = self.record("stream.full", water={"says": "2 l"}, strain=None)
+        self.assertEqual(check.record(project, "hud", moment, {**right, "events": ["Water strained"]}), [])
+        self.assertEqual(check.record(project, "hud", moment, {**right, "events": []}), [("semantics", "", "should cause water strained, caused nothing")])
+        self.assertNotIn("happens", project.moments("hud")[0])
+
+    def test_words_behind_something_else(self):
+        from sp import check
+        layout = {"base": [1920, 1080], "regions": {"ground": {"at": "centre", "size": ["fill", "fill"], "holds": ["water"], "over": True}, "card": {"at": "top-left", "size": [400, 200], "holds": ["strain"]}}}
+        data = {"size": [1920, 1080], "texts": [{"element": "hud.water", "text": "Hollin", "box": [350, 100, 100, 30]}, {"element": "hud.water", "text": "Carrow", "box": [900, 500, 100, 30]}]}
+        found = check.places(layout, {}, data, {"water": {"box": [0, 0, 1920, 1080]}, "strain": {"box": [0, 0, 400, 200]}})
+        self.assertEqual(found, [("layout", "water", "'Hollin' lies behind strain")])
 
 
 if __name__ == "__main__":

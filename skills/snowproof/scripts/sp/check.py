@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 from . import geometry, sources
-from .store import LAYERS, digest, load_yaml, page_text, read, shown, tokens_in
+from .store import LAYERS, Setting, Stop, digest, load_yaml, page_text, read, shown, tokens_in
 
 KINDS = {
     "reading": ("question", "says", "appears"),
@@ -146,6 +146,28 @@ def looks(project, layer, elements, report):
         report.error(layer.where, f"no mockup at {mock}")
 
 
+def settings(project, report):
+    """The other ways of playing in config.yaml."""
+    for name, given in (project.config.get("settings") or {}).items():
+        where = f"config.yaml, settings, {name}"
+        for field in given if isinstance(given, dict) else []:
+            if field not in Setting.FIELDS:
+                report.error(where, f"{field} is not one of {', '.join(Setting.FIELDS)}")
+        try:
+            view = project.under(name)
+        except Stop as stop:
+            report.error(where, str(stop))
+            continue
+        known = {e["input"] for s in project.surfaces() for e in project.elements(s).values() if isinstance(e, dict) and e.get("input")}
+        for missing in sorted(known - view.setting.keys.keys()) if view.setting.keys else []:
+            report.warn(where, f"has no label for {missing}")
+        for surface in project.surfaces():
+            view.moments(surface), view.elements(surface)
+        if view.setting.unknown:
+            report.warn(where, f"has no words for {len(view.setting.unknown)} texts: " + ", ".join(repr(t) for t in view.setting.unknown[:4])
+                        + (" and more" if len(view.setting.unknown) > 4 else ""))
+
+
 def components(project, report):
     for name, entry in project.shared.components.items():
         for used in (entry or {}).get("uses") or [] if isinstance(entry, dict) else []:
@@ -242,6 +264,9 @@ def record(project, surface, moment, data, layout=None):
         entry = elements.get(name) or {}
         if entry.get("kind") == "action" and want["state"] != "blocked" and not item.get("key") and not entry.get("pointer"):
             problems.append(("semantics", name, "doesn't show its key"))
+        label = project.setting.keys.get(entry.get("input")) if project.setting else None
+        if label and item.get("key") and plain(item["key"]) != plain(label):
+            problems.append(("semantics", name, f"should show the key {label}, shows {item['key']}"))
     for name in drawn:
         if name not in elements:
             problems.append(("semantics", name, "is on screen, but layer 1 doesn't have it"))
@@ -254,6 +279,8 @@ def record(project, surface, moment, data, layout=None):
             problems.append(("layout", text.get("element") or "", f"{text['text']!r} is cut off"))
         elif text.get("outside"):
             problems.append(("layout", text.get("element") or "", f"{text['text']!r} reaches outside the screen"))
+    if "happens" in moment and "events" in data and [plain(e) for e in moment["happens"]] != [plain(e) for e in data["events"] or []]:
+        problems.append(("semantics", "", f"should cause {' and '.join(moment['happens']) or 'nothing'}, caused {' and '.join(map(str, data['events'] or [])) or 'nothing'}"))
     return problems + piled(data.get("texts") or [])
 
 
@@ -303,6 +330,10 @@ def places(layout, moment, data, drawn):
         for two in names[i + 1:]:
             (ra, a, pa), (rb, b, pb) = standing[one], standing[two]
             if allowed(a, rb) or allowed(b, ra):
+                if allowed(a, rb):  # A ground, such as a map, with things on it. They may cover it, but not its words.
+                    for text in data.get("texts") or []:
+                        if str(text.get("element") or "").split(".")[-1] == one and geometry.overlap(text["box"], pb) > 0.15 * text["box"][2] * text["box"][3]:
+                            problems.append(("layout", one, f"{text['text']!r} lies behind {two}"))
                 continue
             if geometry.overlap(pa, pb) > 12 * scale * scale + 12:
                 problems.append(("layout", one, f"overlaps {two}"))
@@ -323,7 +354,10 @@ def run_folders(project, surface=None, only=None):
     """Every set of pictures: (surface, variant, folder)."""
     runs = project.state / "runs"
     for path in sorted(runs.glob("*/*")):
-        made_by = about(path).get("from", "") if path.is_dir() else ""
+        run = about(path) if path.is_dir() else {}
+        made_by = run.get("from", "")
+        if run.get("with") and run["with"] not in project.settings():
+            continue
         if made_by.startswith(".snowproof/") and not (project.root / made_by).exists():
             continue  # A look that was dropped. Its pictures go with the next full run.
         if path.is_dir() and (not surface or path.parent.name == surface) and (not only or path.name in only):
@@ -336,17 +370,18 @@ def sizes(folder):
 
 
 def layout_for(project, surface, variant_folder):
-    about = variant_folder / "run.json"
-    path = json.loads(read(about)).get("layout") if about.exists() else None
+    path, found = about(variant_folder).get("layout"), project.layer(surface, "layout")
     if path and (project.root / path).exists():
-        return load_yaml(read(project.root / path), path)
-    found = project.layer(surface, "layout")
-    return found.data if found else None
+        layout = load_yaml(read(project.root / path), path)
+    else:
+        layout = found.data if found else None
+    return {**layout, "zoom": project.setting.scale} if layout and project.setting else layout
 
 
 def mark(project, surface, moment, layout, page=None):
     """What a picture was made from. When this changes, the picture is out of date and proves nothing."""
-    made_of = {"wants": expected(moment, project.elements(surface)), **{k: moment.get(k) for k in ("state", "world", "frame", "scene")}, "layout": layout}
+    made_of = {"wants": expected(moment, project.elements(surface)), **{k: moment.get(k) for k in ("state", "world", "frame", "scene")}, "layout": layout,
+               **{k: moment[k] for k in ("with", "happens") if k in moment}}
     return digest(json.loads(json.dumps(made_of, default=str))) + (digest(page_text(page)) if page and page.exists() else "")
 
 
@@ -376,13 +411,13 @@ def moving(moments, layout, shots):
     return found
 
 
-def unlike(project, surface, by_size):
+def unlike(project, surface, by_size, game="game"):
     """Where the game stands apart from the approved mockup, as (element, pixels, moment, size). Needs pictures of both."""
     art, found = project.layer(surface, "art"), []
-    mock = project.state / "runs" / surface / Path(art.data["mock"]).stem if art and art.data.get("mock") else None
+    mock = project.state / "runs" / surface / (Path(art.data["mock"]).stem + game.removeprefix("game")) if art and art.data.get("mock") else None
     for size, shots in by_size.items() if mock and mock.is_dir() else []:
         for moment in shots:
-            pair = [folder / size / f"{moment}.json" for folder in (mock, mock.parent / "game")]
+            pair = [folder / size / f"{moment}.json" for folder in (mock, mock.parent / game)]
             if not all(path.exists() for path in pair):
                 continue
             drawn, built = ({e["id"]: e["box"] for e in json.loads(read(path))["elements"]} for path in pair)
@@ -401,9 +436,10 @@ def pictures(project, surface=None, only=None, asked=None, small=None, jumps=Non
     usual = {str(s) for s in project.config.get("sizes") or []}
     results = {}
     for name, variant, folder in run_folders(project, surface, only):
-        moments = {m["name"]: m for m in project.moments(name)}
-        layout = layout_for(project, name, folder)
         found, run = {}, about(folder)
+        view = project.under(run.get("with"))
+        moments = {m["name"]: m for m in view.moments(name)}
+        layout = layout_for(view, name, folder)
         page = project.root / run["from"] if str(run.get("from", "")).endswith(".html") and not str(run["from"]).startswith("http") else None
         for size in sizes(folder):
             if small and size.name not in small:
@@ -416,12 +452,14 @@ def pictures(project, surface=None, only=None, asked=None, small=None, jumps=Non
                 if not path.exists():
                     if not usual or size.name in usual:
                         problems[moment["name"]] = [("semantics", "", "has no picture. Run `shoot` without --only")]
-                elif key in run.get("shot", {}) and run["shot"][key] != mark(project, name, moment, layout, page):
+                elif key in run.get("shot", {}) and run["shot"][key] != mark(view, name, moment, layout, page):
                     late.append(moment["name"])
                 else:
                     shots[moment["name"]] = json.loads(read(path))
-                    problems[moment["name"]] = record(project, name, moment, shots[moment["name"]], layout)
-            if jumps is not None and layout:
+                    problems[moment["name"]] = record(view, name, moment, shots[moment["name"]], layout)
+                    if moment.get("happens") and not page and "events" not in shots[moment["name"]]:
+                        problems[moment["name"]].append(("semantics", "", "says what happens, but the game doesn't report its `events`"))
+            if jumps is not None and layout and not view.setting:  # The usual pictures have said it already.
                 jumps += [(name, variant, size.name, *jump) for jump in moving(list(moments.values()), layout, shots)]
             if late and old is not None:
                 old.append((name, variant, size.name, late))

@@ -6,7 +6,8 @@ world: {mast: [0.655, 0.61]}
 steps:
   - step: too-fast
     do: Come within 40 m of the mast at 5 m/s
-    state: {height: 1840, gas: 78, sacks: 7, speed: 5, mast: 34, town: Hollin, due: 2, bearing: 20, wind: {from: 8, strength: 6}}
+    state: {height: 1840, gas: 78, sacks: 7, speed: 5, mast: 34, town: Hollin, due: 2, bearing: 20, wind: {from: 8, strength: 6}, hold: {use: 1}}
+    happens: []  # Holding the key does nothing yet.
     shows:
       height: {says: "1,840 m", value: 1840}
       gas: {says: ["78 %", steady], value: 78, trend: steady}
@@ -31,7 +32,8 @@ steps:
       throw-line: {says: Throw the line, state: busy, progress: 0.6}
   - step: moored
     do: Hold it to the end
-    state: {moored: true, throwing: 0, speed: 0, mast: 0, notice: {text: Moored at Hollin, letters: 12}}
+    state: {hold: {use: 0.5}}
+    happens: [moored, letters handed over]
     hides: [throw-line, mast]
     shows:
       speed: {says: "0 m/s", value: 0}

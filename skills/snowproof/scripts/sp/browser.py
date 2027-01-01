@@ -135,7 +135,7 @@ class Browser:
     def note(self, answer):
         self.seen.append(answer)
         entry = answer.get("params", {}).get("entry", {})
-        if entry.get("source") == "network" and "net::ERR_" in entry.get("text", ""):
+        if entry.get("source") == "network" and "net::ERR_" in entry.get("text", "") and "ERR_ABORTED" not in entry["text"]:  # Aborted: by the page itself.
             self.lost.append(entry.get("url", ""))
 
     def wait_for(self, event):

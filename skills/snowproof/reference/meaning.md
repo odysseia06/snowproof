@@ -102,6 +102,8 @@ Each step carries on from the one before: what was shown stays until it is hidde
 
 The `state` of a step is for the game: the values it needs to stage the moment. Try them in the real rules, so you don't ask the owner to approve something that can't happen.
 
+`happens: [moored, letters handed over]` says what the game must do because of this step, in order, and `happens: []` that it must do nothing. Use it where a wrong effect would look right, such as a blocked key that still works. The game reports its events (`engines.md`), and they are compared. Mockups skip this.
+
 Under `shows`, each element has its own fields. `says` holds the words that must be readable, in the order of importance. `blocked: too-fast` names a reason from layer 1, and its words have to appear. Its `state` is how it should look: one of normal, selected, active, busy, low, danger, empty, new. Anything else you write, such as `value: 61`, reaches the mockups and the game unchanged. Give every reading that may be drawn its number here: a gauge can't be filled from the words "climbing fast". Such numbers need no new yes.
 
 Stage at least:

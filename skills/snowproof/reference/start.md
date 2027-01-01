@@ -10,6 +10,7 @@ Then open `.snowproof/config.yaml`:
 
 - `sizes`: what the game has to support. Smallest window, usual size, widest shape.
 - `keys`: a label for each input action, for mockups only. The game itself asks the player's keyboard.
+- `settings`: other ways to play that need their own pictures, such as a gamepad, a larger interface or another language. See `layout.md`.
 - `capture`: leave it empty until the game can be staged. See `engines.md`.
 
 ## 2. Read before asking

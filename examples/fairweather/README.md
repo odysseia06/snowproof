@@ -27,6 +27,8 @@ Open http://localhost:8000/game/. The keys 1, 2 and 3 choose a calm morning, a l
 | F, Q | Patch the tear, drop a sack, when the ship needs it |
 | M | Open the chart. A and D choose a town, Esc closes it |
 
+Add `?language=german` or `?size=1.2` to the address for German or a larger interface.
+
 ## Check it
 
 In a second terminal, in the same folder:
@@ -35,10 +37,13 @@ In a second terminal, in the same folder:
 python ../../skills/snowproof/scripts/snowproof.py status
 python ../../skills/snowproof/scripts/snowproof.py shoot hud --mock airmail --mock signal --mock barometer --check
 python ../../skills/snowproof/scripts/snowproof.py shoot hud --url http://localhost:8000/game/index.html --check
+python ../../skills/snowproof/scripts/snowproof.py shoot hud --url http://localhost:8000/game/index.html --with german,large --check
 python ../../skills/snowproof/scripts/snowproof.py measure
 python ../../skills/snowproof/scripts/snowproof.py board
 ```
 
 To see a check fail, let the offer stay after the ship is moored: in `game/ship.js`, remove `&& !this.moored` in `offers()`, and run the third command again.
+
+The game has no gamepad yet, so only the mockups show those buttons: `shoot hud --mock airmail --with gamepad`.
 
 The approvals in this folder were written for the example. In your game they hold your own words.

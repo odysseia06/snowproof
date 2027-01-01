@@ -32,6 +32,11 @@ Boxes are x, y, width and height in picture pixels from the top left. `height` b
 
 The plan has `out`, `sizes` and `moments`, each with `name`, `state` and `shows` from the scenario. Stage from `state`, through the game's real rules. `state` holds everything set so far. If your scenarios press keys or let time pass instead of setting values, play `steps`: the steps that lead to this moment, one by one. Don't show what `shows` says: then the check would compare the design with itself.
 
+Two optional parts:
+
+- **Events.** If scenarios say what `happens`, add `"events": ["moored"]` to the JSON: what the game's rules did because of the last step, in order. Take it from the rules, not from the plan. The adapters have a hook for it, and a browser game gives `window.snowproof.events()`.
+- **Settings.** With `shoot hud --game --with german` each moment also has `with`, such as `{"name": "german", "words": "lang/de.json"}` or `{"name": "large", "scale": 1.25}`. Switch the game's own setting before you stage. Things already drawn must change too: a cache that forgets the language shows up here.
+
 In the command, `{plan}`, `{out}`, `{root}` and `{skill}` are filled in. Each adapter's first lines show the whole command.
 
 ### Ready-made adapters

@@ -14,6 +14,7 @@ def stage(layout, width, height):
     bw, bh = layout.get("base") or [1920, 1080]
     mode = layout.get("scale", "smallest")
     scale = {"height": height / bh, "width": width / bw, "none": 1.0}.get(mode, min(width / bw, height / bh))
+    scale *= layout.get("zoom", 1)  # Larger for a player who asked for it.
     w, h = width / scale, height / scale
     use = min(w, h * ratio(layout["centred"])) if layout.get("centred") else w
     return scale, (w - use) / 2, use, h
@@ -48,7 +49,7 @@ def clear_box(layout, width, height):
     if not clear:
         return None
     clear = clear if isinstance(clear, dict) else {"size": clear}
-    return region_box(layout, {"at": "centre", "size": clear["size"], "offset": clear.get("offset")}, width, height)
+    return region_box({**layout, "zoom": 1}, {"at": "centre", "size": clear["size"], "offset": clear.get("offset")}, width, height)
 
 
 def world_point(moment, name, width, height):

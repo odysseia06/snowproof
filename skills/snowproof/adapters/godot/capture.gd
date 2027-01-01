@@ -10,6 +10,7 @@ extends SceneTree
 ##   hud()             the nodes that make up the interface, hidden for the second picture
 ##   marks()           {"hud.water": {"node": node, "state": "normal", "key": "E"}}, what is on screen now
 ##   world()           optional: {"mast": Vector2}, points in the world, in viewport units
+##   events()          optional: ["moored"], what the game did because of the moment's last step
 ##   after(moment)     optional: undo the moment
 ##
 ## Exit 0: all pictures saved. 1: something failed, and the message says what.
@@ -126,11 +127,14 @@ func _take(moment: Dictionary, out: String) -> void:
 		for name: String in points:
 			var point: Vector2 = points[name] / root.get_visible_rect().size
 			world[name] = [point.x, point.y]
-	var file := FileAccess.open(path + ".json", FileAccess.WRITE)
-	file.store_string(JSON.stringify({
+	var record := {
 		"moment": moment.name, "light": moment.get("light", ""), "about": moment.get("about", ""),
 		"size": [picture.get_width(), picture.get_height()], "world": world,
-		"elements": elements, "inks": [], "texts": texts}, "\t"))
+		"elements": elements, "inks": [], "texts": texts}
+	if _stage.has_method("events"):
+		record.events = _stage.events()
+	var file := FileAccess.open(path + ".json", FileAccess.WRITE)
+	file.store_string(JSON.stringify(record, "\t"))
 	file.close()
 	print("%s  %d elements, %d texts" % [path, elements.size(), texts.size()])
 

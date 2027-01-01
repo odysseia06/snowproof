@@ -15,5 +15,11 @@ keys:
   chart: M
   back: Esc
   choose: "A D"
+# other ways to play, for `shoot hud --with gamepad`. Each has keys: {use: A}, scale: 1.25, words: lang/de.json or longer: 1.35
+settings:
+  gamepad:
+    keys: {use: A, ballast: X, patch: Y, chart: Menu, back: B, choose: "◄ ►"}
+  large: {scale: 1.2}
+  german: {words: game/words/german.json}
 # the command that stages moments in the game. {plan} is the file with the moments, {out} the folder for the pictures
 capture: null

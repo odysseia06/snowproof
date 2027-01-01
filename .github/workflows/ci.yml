@@ -43,7 +43,7 @@ jobs:
           grep -q "Nothing approved is affected" /tmp/impact
       - name: Shoot the mockups and the game
         working-directory: examples/fairweather
-        timeout-minutes: 5
+        timeout-minutes: 10
         run: |
           python -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
           SP="python ../../skills/snowproof/scripts/snowproof.py"
@@ -51,6 +51,10 @@ jobs:
           $SP shoot chart --mock grey --mock airmail
           $SP shoot hud --url http://127.0.0.1:8765/game/index.html
           $SP shoot chart --url http://127.0.0.1:8765/game/index.html
+          $SP shoot hud --mock grey --mock airmail --with all
+          $SP shoot chart --mock grey --mock airmail --with all
+          $SP shoot hud --url http://127.0.0.1:8765/game/index.html --with german,large
+          $SP shoot chart --url http://127.0.0.1:8765/game/index.html --with german,large
           $SP check
           $SP measure
       - uses: actions/upload-artifact@v7

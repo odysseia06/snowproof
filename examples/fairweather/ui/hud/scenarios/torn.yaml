@@ -35,7 +35,8 @@ steps:
       drop-ballast: {says: Drop a sack, blocked: none-left}
   - step: patched
     do: Patch the tear in time instead
-    state: {torn: false, sacks: 2, canvas: 0, height: 1180, gas: 54, climb: 0, notice: {text: The patch holds}}
+    state: {sacks: 2, canvas: 1, height: 1180, gas: 54, climb: 0, patching: 0.5, hold: {patch: 2}}
+    happens: [tear patched]
     hides: [tear, sinking, patch, drop-ballast]
     shows:
       height: {says: "1,180 m", value: 1180}

@@ -6,7 +6,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #10182c; }
 [data-region] { position: absolute; display: flex; }
 [data-region]:not(:has(*)) { display: none; }
 #hud [data-region] { align-items: flex-end; }
-#hud [data-region=ladder] { left: 40px; top: 0; bottom: 0; align-items: center; }
+#hud [data-region=ladder] { left: 40px; top: 0; bottom: 40px; align-items: center; }
 #hud [data-region=course] { top: 40px; left: 50%; translate: -50%; }
 #hud [data-region=danger] { top: 180px; left: 50%; translate: -50%; gap: 16px; }
 #hud [data-region=hands] { bottom: 206px; left: 50%; translate: -50%; gap: 16px; }

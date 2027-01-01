@@ -40,6 +40,7 @@ public:
 	virtual TArray<FSnowproofMark> Marks() = 0;          // What is on screen now.
 	virtual void Hide(bool bHidden) = 0;                 // The whole interface, for the second picture.
 	virtual TMap<FString, FVector2D> World() { return {}; } // Points in the world, 0 to 1 from the top left.
+	virtual TOptional<TArray<FString>> Events() { return {}; } // What the game did because of the moment's last step, such as "moored".
 };
 
 namespace SnowproofCapture

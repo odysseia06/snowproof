@@ -5,7 +5,8 @@ export const CLOUD_TOP = 900, CEILING = 2400, SACKS = 8, SAFE_SPEED = 3, LINE_RE
 export class Ship {
   constructor(state = {}) {
     Object.assign(this, { height: 1240, climb: 0, speed: 9, gas: 86, sacks: SACKS, canvas: 2, torn: false, patching: 0, throwing: 0,
-      moored: false, wind: { from: 300, strength: 4 }, mast: 6200, town: "Hollin", due: 14, notice: null }, state);
+      moored: false, wind: { from: 300, strength: 4 }, mast: 6200, town: "Hollin", due: 14, notice: null,
+      events: [] }, state); // What the rules did, for sounds and for the checks.
   }
 
   gasTrend() { return this.torn ? "falling" : "steady"; }
@@ -31,6 +32,7 @@ export class Ship {
   dropBallast() {
     if (!("drop-ballast" in this.offers()) || !this.sacks) return false;
     this.sacks -= 1;
+    this.events.push("sack dropped");
     this.climb += 1.6;
     return true;
   }
@@ -38,14 +40,20 @@ export class Ship {
   throwLine(seconds) {
     if (this.offers()["throw-line"] !== null) return (this.throwing = 0);
     this.throwing = Math.min(1, this.throwing + seconds);
-    if (this.throwing === 1) Object.assign(this, { moored: true, throwing: 0, speed: 0, notice: { text: "Moored at " + this.town, letters: 12 } });
+    if (this.throwing === 1) {
+      Object.assign(this, { moored: true, throwing: 0, speed: 0, notice: { text: "Moored at " + this.town, letters: 12 } });
+      this.events.push("moored", "letters handed over");
+    }
     return this.throwing;
   }
 
   patch(seconds) {
     if (this.offers().patch !== null) return (this.patching = 0);
     this.patching = Math.min(1, this.patching + seconds / 4);
-    if (this.patching === 1) Object.assign(this, { torn: false, patching: 0, canvas: this.canvas - 1, climb: Math.max(this.climb, -0.2), notice: { text: "The patch holds" } });
+    if (this.patching === 1) {
+      Object.assign(this, { torn: false, patching: 0, canvas: this.canvas - 1, climb: Math.max(this.climb, -0.2), notice: { text: "The patch holds" } });
+      this.events.push("tear patched");
+    }
     return this.patching;
   }
 

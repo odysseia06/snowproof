@@ -341,6 +341,13 @@ private:
 		Record->SetArrayField(TEXT("elements"), Elements);
 		Record->SetArrayField(TEXT("inks"), {});
 		Record->SetArrayField(TEXT("texts"), Texts);
+		if (const TOptional<TArray<FString>> Events = SnowproofCapture::Stage()->Events())
+		{
+			FJsonRow Told;
+			for (const FString& Event : *Events)
+				Told.Add(MakeShared<FJsonValueString>(Event));
+			Record->SetArrayField(TEXT("events"), Told);
+		}
 	}
 };
 

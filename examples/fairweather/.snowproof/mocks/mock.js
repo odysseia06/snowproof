@@ -1,10 +1,28 @@
 // Draws one surface of a game from its design files. A mockup page calls art({...}) with one function
 // per element; where each element stands comes from the approved layout, and what it says comes from
 // the moment. Without art() the page is the grey layout itself.
-// Opened by hand: left and right change the moment, H hides the interface, L shows the layout's regions.
+// Opened by hand: left and right change the moment, H hides the interface, L shows the layout's regions, S the next setting.
 (() => {
   const S = window.SNOWPROOF, query = new URLSearchParams(location.search), bare = query.has("bare");
   const layout = S.layouts[query.get("layout") || "layout"] || Object.values(S.layouts)[0] || { base: [1920, 1080], regions: {} };
+  // Another way of playing, from `settings` in config.yaml: other keys, larger, another language.
+  const set = (S.settings || {})[query.get("with")] || {};
+  S.keys = { ...S.keys, ...set.keys };
+  S.elements = set.elements || S.elements;
+  if (set.shows) S.moments.forEach((m) => { m.shows = set.shows[m.name] || m.shows; });
+  // For words that only the drawing knows, such as a caption. The same as `word` in store.py.
+  function word(text) {
+    const words = set.words || {}, number = words["1,234.5"];
+    let said = words[text];
+    for (const key of said === undefined ? Object.keys(words).filter((k) => k.includes("{}")) : []) {
+      const fits = new RegExp(`^${key.split("{}").map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("(.+?)")}$`).exec(text);
+      if (fits) { said = fits.slice(1).reduce((form, part) => form.replace("{}", () => part), words[key]); break; }
+    }
+    said = String(said ?? text);
+    if (number) said = said.replace(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+/g, (n) => n.replace(/[,.]/g, (c) => number[c === "," ? 1 : 5]));
+    if (set.longer > 1) said = said.replace(/\p{L}{3,}/gu, (w) => w + w.at(-1).repeat(Math.max(1, Math.floor(w.length * (set.longer - 1) + 0.5))));
+    return said;
+  }
   let look = null, hooks = {}, index = Math.max(0, S.moments.findIndex((m) => m.name === query.get("moment")));
   const make = (tag, css = {}, data = {}) => {
     const node = document.createElement(tag);
@@ -16,7 +34,7 @@
   // The same sums as geometry.py.
   function stage() {
     const [bw, bh] = layout.base || [1920, 1080], W = innerWidth, H = innerHeight;
-    const k = { height: H / bh, width: W / bw, none: 1 }[layout.scale] || Math.min(W / bw, H / bh);
+    const k = ({ height: H / bh, width: W / bw, none: 1 }[layout.scale] || Math.min(W / bw, H / bh)) * (set.scale || 1);
     const w = W / k, h = H / k;
     const [rw, rh] = String(layout.centred || "").split(":").map(Number);
     const used = rh ? Math.min(w, (h * rw) / rh) : w;
@@ -55,7 +73,7 @@
     const entry = S.elements[name] || {}, reason = given.blocked && (entry.blocked || {})[given.blocked];
     const says = [].concat(given.says ?? []);
     return { ...given, name, entry, says, text: says.join(" "), key: entry.input ? S.keys[entry.input] || entry.input : "",
-      state: given.blocked ? "blocked" : given.state || "normal", reason: reason ? reason.says : "", moment };
+      state: given.blocked ? "blocked" : given.state || "normal", reason: reason ? reason.says : "", word, moment };
   }
   const grey = (v) => `<div class="grey ${v.state}"><small>${v.name}</small>${v.entry.input ? `<kbd>${v.key}</kbd> ` : ""}` +
     `<span>${[v.says.length ? "" : v.entry.verb, ...v.says, v.reason].filter(Boolean).join(" · ") || "&nbsp;"}</span></div>`;
@@ -107,7 +125,7 @@
       strip.id = "moment-bar";
       document.body.append(strip);
     }
-    strip.textContent = `${index + 1}/${S.moments.length}  ${moment.name}: ${moment.about}   ← → H L`;
+    strip.textContent = `${index + 1}/${S.moments.length}  ${moment.name}: ${moment.about}   ← → H L S${query.get("with") ? `   ${query.get("with")}` : ""}`;
   }
 
   window.art = (parts, more = {}) => { look = parts; hooks = more; draw(); };
@@ -121,6 +139,7 @@
       if (moment.frame) { const i = new Image(); i.src = S.root + moment.frame; await i.decode(); }
       await new Promise((go) => requestAnimationFrame(() => requestAnimationFrame(go)));
     },
+    word,
     hide: (off) => { document.getElementById("stage").style.display = off ? "none" : ""; },
   };
   const style = make("style");
@@ -138,7 +157,12 @@
     else if (e.key === "ArrowLeft") index = (index + S.moments.length - 1) % S.moments.length;
     else if (e.key.toLowerCase() === "h") return snowproof.hide(document.getElementById("stage").style.display !== "none");
     else if (e.key.toLowerCase() === "l") query.has("regions") ? query.delete("regions") : query.set("regions", "1");
-    else return;
+    else if (e.key.toLowerCase() === "s") {
+      const all = ["", ...Object.keys(S.settings || {})], next = all[(all.indexOf(query.get("with") || "") + 1) % all.length];
+      next ? query.set("with", next) : query.delete("with");
+      query.set("moment", S.moments[index].name);
+      return void (location.search = query);
+    } else return;
     draw();
   });
   addEventListener("message", (e) => { if (e.data && e.data.moment) { index = S.moments.findIndex((m) => m.name === e.data.moment); draw(); } });

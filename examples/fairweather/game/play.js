@@ -2,6 +2,7 @@
 import { Ship } from "./ship.js";
 import { Post, TOWNS } from "./post.js";
 import * as show from "./ui/show.js";
+import { speak, word } from "./words.js";
 
 const LETTERS = [{ town: "hollin", letters: 12, due: 822 }, { town: "carrow", letters: 9, due: 850 }, { town: "brae", letters: 6, due: 835 }];
 const FLIGHTS = {
@@ -19,7 +20,7 @@ const REGIONS = {
   chart: { sheet: ["map"], owed: ["sack"], weighed: ["town", "set-course"], report: ["weather"], keys: ["choose", "close"] },
 };
 const drawings = window.DRAWINGS, held = new Set(), $ = (query) => document.querySelector(query);
-let ship, post, frame, open = false, staged = false, labels = null;
+let larger = 1, ship, post, frame, open = false, staged = false, labels = null;
 
 // The letter printed on the player's own key, where the browser can tell.
 navigator.keyboard?.getLayoutMap?.().then((map) => { labels = map; });
@@ -37,7 +38,7 @@ function look(name) {
 }
 
 function place() {
-  const k = Math.min(innerWidth / 1920, innerHeight / 1080), h = innerHeight / k, w = Math.min(innerWidth / k, (h * 16) / 9), left = innerWidth / 2 - (w * k) / 2;
+  const k = Math.min(innerWidth / 1920, innerHeight / 1080) * larger, h = innerHeight / k, w = Math.min(innerWidth / k, (h * 16) / 9), left = innerWidth / 2 - (w * k) / 2;
   Object.assign($("#stage").style, { left: `${left}px`, width: `${w}px`, height: `${h}px`, transform: `scale(${k})` });
   if (!frame.mast) return;
   const fit = Math.max(innerWidth / frame.size[0], innerHeight / frame.size[1]), at = frame.mast.map((n, i) => ([innerWidth, innerHeight][i] - frame.size[i] * fit) / 2 + n * frame.size[i] * fit);
@@ -55,8 +56,8 @@ function draw(surface, shown) {
       before.set(id, now);
       area.querySelector(`[data-ui="${id}"]`)?.remove();
       if (!given) continue;
-      const says = [].concat(given.says), state = given.blocked ? "blocked" : given.state || "normal";
-      const made = drawings[surface][name]({ ...given, says, text: says.join(" "), state, reason: REASONS[given.blocked] || "", key: INPUTS[name] ? label(INPUTS[name]) : "", entry: { gesture: GESTURES[name] }, moment: { shows: shown } });
+      const says = [].concat(given.says).map(word), state = given.blocked ? "blocked" : given.state || "normal";
+      const made = drawings[surface][name]({ ...given, says, text: says.join(" "), state, reason: word(REASONS[given.blocked] || ""), word, key: INPUTS[name] ? label(INPUTS[name]) : "", entry: { gesture: word(GESTURES[name] || "") }, moment: { shows: shown } });
       const node = document.createElement("div");
       Object.assign(node.dataset, { ui: id, state });
       node.className = name;
@@ -127,12 +128,21 @@ window.snowproof = {
     $("#title").hidden = true;
     $("#world").style.transform = "";
     open = moment.scenario === "planning";
-    const state = structuredClone(moment.state || {});
+    const state = structuredClone(moment.state || {}), { scale = 1, words = "" } = moment.with || {};
+    larger = scale;
+    await speak(words.match(/(\w+)\.json$/)?.[1]);
+    before.clear(); // What is on screen may still be in the other language.
     begin(FLIGHTS[1]);
     if (open) {
       Object.assign(post, state, { letters: state.letters || LETTERS, now: 800 });
     } else {
-      ship = new Ship(state);
+      ship = new Ship();
+      for (const step of moment.steps) { // `hold` goes through the rules, like the player's own key.
+        const { hold = {}, ...values } = structuredClone(step.state || {});
+        Object.assign(ship, values, { events: [] });
+        if (hold.use) ship.throwLine(hold.use);
+        if (hold.patch) ship.patch(hold.patch);
+      }
       look(moment.frame.match(/(\w+)\.webp/)[1]);
       await Object.assign(new Image(), { src: `../frames/${frame.name}.webp` }).decode();
     }
@@ -142,7 +152,12 @@ window.snowproof = {
     await new Promise((go) => requestAnimationFrame(() => requestAnimationFrame(go)));
   },
   hide(off) { $("#stage").style.display = off ? "none" : ""; },
+  events: () => ship.events,
 };
 
+// The player's settings: ?language=german&size=1.25
+const wishes = new URLSearchParams(location.search);
+larger = +wishes.get("size") || 1;
+await speak(wishes.get("language"));
 begin(FLIGHTS[1]);
 requestAnimationFrame(loop);

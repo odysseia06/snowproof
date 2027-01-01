@@ -3,10 +3,11 @@ base: [1920, 1080]
 scale: smallest
 safe: 40
 centred: "16:9"
-clear: [820, 420]
+clear: [820, 360]  # leaves room for a player who wants everything a fifth larger
 regions:
   ladder:
     at: left
+    offset: [0, -20]
     size: [290, 620]
     holds: [height]
   course:

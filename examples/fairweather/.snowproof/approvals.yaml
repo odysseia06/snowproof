@@ -377,3 +377,65 @@ log:
       token colours.ink: bff56b4b8c
       token colours.paper: 0fc96870bc
       token type.text: 481fb0f522
+- id: 8
+  'on': '2027-01-01'
+  did: approve
+  surface: hud
+  layer: semantics
+  said: Approved as part of the example
+  parts:
+    height: d5d05f5064
+    ballast: 353e6bd874
+    speed: a35c5139e3
+    wind: 67a4457544
+    mast: fc25361cf8
+    news: 32323939a2
+    (scenario mooring): 17625a4e02
+    (scenario torn): ec27a80532
+  sources:
+    height: 45ec79e68b
+    ballast: 45ec79e68b
+    speed: 45ec79e68b
+    wind: b29e0bbbd2
+    mast: b29e0bbbd2
+    news: b29e0bbbd2
+- id: 9
+  'on': '2027-01-01'
+  did: approve
+  surface: chart
+  layer: semantics
+  said: Approved as part of the example
+  parts:
+    map: 849ffcfb6e
+    choose: 5c7bb7fde7
+  sources:
+    map: 5ca829b7ff
+    choose: 5ca829b7ff
+- id: 10
+  'on': '2027-01-01'
+  did: approve
+  surface: hud
+  layer: layout
+  said: Approved as part of the example
+  parts:
+    ladder: '2829907011'
+    (frame): 387a218b3d
+  against:
+    ladder:
+      semantics height: 31111ed019
+- id: 11
+  'on': '2027-01-01'
+  did: approve
+  surface: hud
+  layer: art
+  said: Approved as part of the example
+  parts:
+    height: 32c2da59f0
+  against:
+    height:
+      semantics height: 31111ed019
+      layout ladder: '2829907011'
+      token colours.blue: d525c1b574
+      token colours.ink: bff56b4b8c
+      token colours.paper: 0fc96870bc
+      token type.figure: '3339949093'

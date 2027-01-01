@@ -49,9 +49,10 @@ def init(args):
     design = args.design or ("ui" if not (root / "ui").exists() else "ui-design")
     engines = discover.detect(root)
     config = {"design": design, "engine": args.engine or (engines[0] if engines else "custom"),
-              "sizes": ["1280x720", "1920x1080", "2560x1080"], "keys": {}, "capture": None}
+              "sizes": ["1280x720", "1920x1080", "2560x1080"], "keys": {}, "settings": {}, "capture": None}
     notes = {"design": "the folder with the three layers of every surface", "engine": "which patterns `discover` uses: " + ", ".join(k for k in discover.engines() if k != "any"),
              "sizes": "the picture sizes the game has to work at", "keys": "input action: the label a mockup shows, such as `use: E`. The game reads the real one from the player's keyboard",
+             "settings": "other ways to play, for `shoot hud --with gamepad`. Each has keys: {use: A}, scale: 1.25, words: lang/de.json or longer: 1.35",
              "capture": "the command that stages moments in the game. {plan} is the file with the moments, {out} the folder for the pictures"}
     write(root / ".snowproof" / "config.yaml", "".join(f"# {notes[k]}\n{dump({k: v})}" for k, v in config.items()))
     write(root / ".snowproof" / ".gitignore", IGNORE)
@@ -124,6 +125,7 @@ def show_problems(title, items, marks=""):
 def run_check(args, project, shot=None):
     report = check.Report()
     check.files(project, report)
+    check.settings(project, report)
     check.components(project, report)
     show_problems("Wrong", report.errors)
     show_problems("Worth a look", report.warnings)
@@ -145,7 +147,7 @@ def run_check(args, project, shot=None):
                 for layer, element, text in problems:
                     lines.setdefault((layer, element, re.sub(r"\d+ px", "px", text)), (text, []))[1].append(f"{moment} {size}")
         for (layer, element, _), (text, places) in lines.items():
-            say(f"  {layer}: {element} {text}   ({places[0]}" + (f" and {len(places) - 1} more)" if len(places) > 1 else ")"))
+            say(f"  {layer}: {(element + ' ') if element else ''}{text}   ({places[0]}" + (f" and {len(places) - 1} more)" if len(places) > 1 else ")"))
         moved = {}
         for name, by, size, element, off, before, after in jumps:
             if (name, by) == (surface, variant):
@@ -155,7 +157,7 @@ def run_check(args, project, shot=None):
             off, before, after, size = max(times)
             say(f"  worth a look: {element} moves {off:.0f} px between {before} and {after} at {size}" + (f", and {len(times) - 1} times more" if len(times) > 1 else ""))
         apart = {}
-        for element, off, moment, size in check.unlike(project, surface, by_size) if variant == "game" else []:
+        for element, off, moment, size in check.unlike(project, surface, by_size, variant) if variant.split("+")[0] == "game" else []:
             apart.setdefault(element, []).append((off, moment, size))
         for element, times in apart.items():
             off, moment, size = max(times)
@@ -218,9 +220,9 @@ def run_shoot(args, project):
     sizes = args.sizes
     only = args.only
     if args.game:
-        shot = shoot.in_game(project, args.surface, sizes, only)
+        shot = shoot.in_game(project, args.surface, sizes, only, args.settings)
     else:
-        shot = shoot.in_browser(project, args.surface, args.mock or ["grey"], args.layout, sizes, only, args.url)
+        shot = shoot.in_browser(project, args.surface, args.mock or ["grey"], args.layout, sizes, only, args.url, args.settings)
     return run_check(args, project, shot) if args.check else 0
 
 
@@ -322,7 +324,7 @@ def main(words=None):
     add("diff", run_diff, some_surface, ("layer", {"nargs": "?", "choices": LAYERS}))
     add("check", run_check, some_surface)
     add("tokens", lambda a, p: tokens.export(p, a.form, a.out), ("--as", {"dest": "form", "choices": list(tokens.FORMS), "required": True}), ("--out", {}))
-    add("shoot", run_shoot, surface, ("--mock", SEVERAL), ("--layout", {}), ("--url", {}), ("--game", {"action": "store_true"}),
+    add("shoot", run_shoot, surface, ("--mock", SEVERAL), ("--layout", {}), ("--with", {**SEVERAL, "dest": "settings"}), ("--url", {}), ("--game", {"action": "store_true"}),
         ("--sizes", SEVERAL), ("--only", SEVERAL), ("--check", {"action": "store_true"}))
     add("measure", run_measure, some_surface, ("variant", {"nargs": "?"}), ("--all", {"action": "store_true"}))
     add("sheet", run_sheet, surface, ("variant", {}), ("--only", SEVERAL), ("--gray", {"action": "store_true"}), ("--weak", {"action": "store_true"}), ("--beside", {}))

@@ -51,7 +51,23 @@ hud game: 10 moments at 1920x1080: 1 break with the agreed layers
 
 Someone had changed a rule, and the game still offered to throw the line after the ship was moored. The tool also finds missing and wrong values, blocked actions without a reason, overlaps, cut text, things that jump, and places where the game differs from the mockup you approved. `measure` finds text that can't be read. That is where the name comes from: white text that looks fine on grass can vanish on snow.
 
-When something changes, it names what needs another look, and nothing else:
+It compares what happened, too. If holding a blocked key moors the ship anyway, the screen can still look right, so a moment can say which events the game must report, or that there must be none.
+
+### With a gamepad, in German, or larger
+
+Name the other ways people play your game, and every moment is drawn and checked once more for each:
+
+```
+$ snowproof.py shoot hud --mock airmail --with gamepad,german,large --check
+```
+
+![The same strip of tickets and two prompts three times: with gamepad buttons Y and X, in German, and everything a fifth larger](docs/images/settings.webp)
+
+When we first did this with Fairweather, it found a German prompt that ran out of its region, and a town whose name disappeared behind a button at the larger size. Both are fixed.
+
+### After a change
+
+It names what needs another look, and nothing else:
 
 ```
 $ snowproof.py impact

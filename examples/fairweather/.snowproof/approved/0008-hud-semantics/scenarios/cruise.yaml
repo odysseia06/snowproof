@@ -1,0 +1,23 @@
+scenario: cruise
+about: An hour after sunrise, steady wind, nothing wrong
+light: first light
+frame: frames/morning.webp
+world: {mast: [0.6906, 0.315]}
+steps:
+  - step: steady
+    do: Hold the course for Hollin
+    state: {height: 1240, gas: 86, sacks: 8, speed: 9, mast: 6200, town: Hollin, due: 14, bearing: 12, wind: {from: 300, strength: 4}}
+    shows:
+      height: {says: "1,240 m", value: 1240}
+      gas: {says: ["86 %", steady], value: 86, trend: steady}
+      ballast: {says: "8 of 8", value: 8}
+      speed: {says: "9 m/s", value: 9}
+      wind: {says: ["4 m/s", from the left], value: 4, from: 300}
+      post: {says: [Hollin, "6.2 km", 3 min early], bearing: 12, margin: 3}
+      mast: {says: [Hollin, "6.2 km"]}
+  - step: no-letters
+    do: Fly to a town that no letters are for
+    state: {mast: 34000, town: Ostrel, due: null, bearing: -52}
+    shows:
+      post: {says: [Ostrel, "34.0 km", no letters], bearing: -52, margin: null}
+      mast: {says: [Ostrel, "34.0 km"]}

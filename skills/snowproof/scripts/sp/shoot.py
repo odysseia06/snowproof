@@ -3,8 +3,10 @@
 import json
 import shutil
 import subprocess
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from urllib.parse import quote
 
 from PIL import Image
 
@@ -17,6 +19,7 @@ GREY = '<!doctype html><meta charset="utf-8"><title>%s, grey layout</title><scri
 
 # A game may still be loading its scripts when its page is done.
 READY = "(async () => { for (let i = 0; i < 40; i++) { if (window.snowproof?.show) return true; await new Promise((go) => setTimeout(go, 100)); } return false; })()"
+TRIES = 6
 
 
 def sizes_of(project, given=None):
@@ -49,7 +52,7 @@ def prepare(project, surface):
     folder = project.state / "mocks" / surface
     moments = []
     for moment in project.moments(surface):
-        entry = {k: moment[k] for k in ("name", "scenario", "step", "about", "light", "frame", "state", "steps", "world", "shows")}
+        entry = {k: moment[k] for k in ("name", "scenario", "step", "about", "light", "frame", "state", "steps", "world", "shows", "happens") if k in moment}
         if entry["frame"]:
             entry["frame_size"] = frame_size(project, entry["frame"])
         moments.append(entry)
@@ -57,7 +60,11 @@ def prepare(project, surface):
         raise Stop(f"{surface} has no scenarios. Write one in {project.short(project.ui / surface)}/scenarios first.")
     data = {"surface": surface, "root": "../../../", "elements": project.elements(surface), "keys": project.config.get("keys") or {},
             "layouts": {name: load_yaml(read(project.root / path), path) for name, path in layouts(project, surface).items()},
-            "css": tokens.css(tokens.rows_of(project)), "moments": moments}
+            "css": tokens.css(tokens.rows_of(project)), "moments": moments, "settings": {}}
+    for name in project.settings():
+        view = project.under(name)
+        data["settings"][name] = {"keys": view.setting.keys, "scale": view.setting.scale, "longer": view.setting.longer, "words": view.setting.table,
+                                  "elements": view.elements(surface), "shows": {m["name"]: m["shows"] for m in view.moments(surface)}}
     if not data["layouts"]:
         raise Stop(f"{surface} has no layout.yaml yet.")
     text = json.dumps(data, ensure_ascii=False, indent=1, default=str)
@@ -74,36 +81,59 @@ def save(folder, name, on, off, data):
     write(folder / f"{name}.json", json.dumps(data, ensure_ascii=False, indent=1))
 
 
-def one_size(pages, moments, size):
-    """Every page at one size, in one browser."""
+def missing(browser, url):
+    return Stop(f"{url} loads without {', '.join(browser.lost[:3])}. Is that server still running?")
+
+
+def load(browser, url):
+    """Open a page with all its files. A small local server can turn away one of many requests at once, so it gets a few tries."""
+    for again in range(TRIES):
+        time.sleep(0.3 * again)
+        try:
+            browser.open(url)
+            if browser.run(READY) and not browser.lost:
+                return
+        except Stop as stop:
+            if "ERR_CONNECTION" not in str(stop):
+                raise
+    raise missing(browser, url) if browser.lost else Stop(f"{url} can't be reached, or has no window.snowproof.show(moment). See reference/engines.md, 'In a browser'.")
+
+
+def draw(browser, url, moment, empty):
+    """One moment with and without its interface. A font or picture may load only now, so a moment that lost one is drawn again."""
+    place = (moment.get("frame"), json.dumps(moment.get("scene")))
+    for again in range(TRIES):
+        if again:
+            load(browser, url)
+        try:
+            browser.run(f"window.snowproof.show({json.dumps(moment['name'])}, {json.dumps(moment, default=str)})")
+            data, on, off = browser.run(read(HERE / "collect.js")), browser.picture(), empty.get(place)
+            if not off or not moment.get("frame"):
+                browser.run("window.snowproof.hide(true)")
+                off = browser.picture()
+                browser.run("window.snowproof.hide(false)")
+        except Stop:
+            if not browser.lost:
+                raise
+            continue
+        if not browser.lost:
+            empty[place] = off
+            return data, on, off
+    raise missing(browser, url)
+
+
+def one_size(pages, size):
+    """Every page at one size, in one browser. Each comes with its folder and its moments."""
     with Browser() as browser:
         browser.size(*size)
-        for url, folder in pages:
-            for _ in range(3):  # A small local server can turn away one of many requests at once, and a script goes missing.
-                try:
-                    browser.open(url)
-                    if browser.run(READY) and not browser.lost:
-                        break
-                except Stop as stop:
-                    if "ERR_CONNECTION" not in str(stop):
-                        raise
-            else:
-                if browser.lost:
-                    raise Stop(f"{url} loads without {', '.join(browser.lost[:3])}. Is that server still running?")
-                raise Stop(f"{url} can't be reached, or has no window.snowproof.show(moment). See reference/engines.md, 'In a browser'.")
+        for url, folder, moments in pages:
+            load(browser, url)
             empty = {}
             for moment in moments:
-                browser.run(f"window.snowproof.show({json.dumps(moment['name'])}, {json.dumps(moment, default=str)})")
-                data = browser.run(read(HERE / "collect.js"))
-                on = browser.picture()
-                place = (moment.get("frame"), json.dumps(moment.get("scene")))
-                if place not in empty or not moment.get("frame"):
-                    browser.run("window.snowproof.hide(true)")
-                    empty[place] = browser.picture()
-                    browser.run("window.snowproof.hide(false)")
+                data, on, off = draw(browser, url, moment, empty)
                 data = {"moment": moment["name"], "light": moment["light"], "about": moment["about"], "world": moment["world"],
                         "frame_size": moment.get("frame_size"), **data}
-                save(folder / f"{size[0]}x{size[1]}", moment["name"], on, empty[place], data)
+                save(folder / f"{size[0]}x{size[1]}", moment["name"], on, off, data)
 
 
 def begin(folder, about, part):
@@ -138,15 +168,25 @@ def amount(moments, sizes):
     return f"{len(moments)} moment{'s' * (len(moments) != 1)} at {len(sizes)} size{'s' * (len(sizes) != 1)}"
 
 
-def in_browser(project, surface, mocks, layout=None, sizes=None, only=None, url=None):
-    moments, pages = chosen(project, surface, only), []
+def ways(project, names):
+    """The project as it is, or once for each setting that was asked for."""
+    return [project.under(name) for name in (project.settings() if names == ["all"] else names or [None])]
+
+
+def titled(run, view):
+    return f"{run}+{view.setting.name}" if view.setting else run
+
+
+def in_browser(project, surface, mocks, layout=None, sizes=None, only=None, url=None, settings=None):
+    views, pages = [(view, chosen(view, surface, only)) for view in ways(project, settings)], []
     known = layouts(project, surface)
     if layout and layout not in known:
         raise Stop(f"No layout called {layout}. There are: {', '.join(known)}")
     if url:
-        folder = project.state / "runs" / surface / "game"
-        pages.append((url, folder))
-        begin(folder, {"surface": surface, "from": url, "layout": known.get("layout")}, sizes or only)
+        for view, moments in views:
+            folder = project.state / "runs" / surface / titled("game", view)
+            pages.append((view, url, folder, moments))
+            begin(folder, {"surface": surface, "from": url, "layout": known.get("layout"), "with": view.setting and view.setting.name}, sizes or only)
     else:
         folder = prepare(project, surface)
         for name in mocks:
@@ -155,17 +195,19 @@ def in_browser(project, surface, mocks, layout=None, sizes=None, only=None, url=
                 there = ", ".join(sorted(p.stem for p in folder.glob("*.html")))
                 raise Stop(f"No mockup at {project.short(page)}. There are: {there}")
             run = name if not layout or layout == "layout" else f"{name}-{layout}"
-            target = project.state / "runs" / surface / run
-            pages.append((page.resolve().as_uri() + f"?bare&layout={layout or 'layout'}", target))
-            begin(target, {"surface": surface, "from": project.short(page), "layout": known.get(layout or "layout")}, sizes or only)
+            for view, moments in views:
+                target = project.state / "runs" / surface / titled(run, view)
+                extra = f"&with={quote(view.setting.name)}" if view.setting else ""
+                pages.append((view, page.resolve().as_uri() + f"?bare&layout={layout or 'layout'}{extra}", target, moments))
+                begin(target, {"surface": surface, "from": project.short(page), "layout": known.get(layout or "layout"), "with": view.setting and view.setting.name}, sizes or only)
     wanted = sizes_of(project, sizes)
     with ThreadPoolExecutor(min(3, len(wanted))) as pool:
-        for job in [pool.submit(one_size, pages, moments, size) for size in wanted]:
+        for job in [pool.submit(one_size, [page[1:] for page in pages], size) for size in wanted]:
             job.result()
-    for _, folder in pages:
-        finish(project, surface, folder, moments, wanted)
-    say(f"{amount(moments, wanted)}: " + ", ".join(project.short(folder) for _, folder in pages))
-    return [folder.name for _, folder in pages], [m["name"] for m in moments], [f"{w}x{h}" for w, h in wanted]
+    for view, _, folder, moments in pages:
+        finish(view, surface, folder, moments, wanted)
+    say(f"{amount(views[0][1], wanted)}: " + ", ".join(project.short(folder) for _, _, folder, _ in pages))
+    return [folder.name for _, _, folder, _ in pages], [m["name"] for m in views[0][1]], [f"{w}x{h}" for w, h in wanted]
 
 
 def inspect(folder, moment, size):
@@ -185,17 +227,23 @@ def inspect(folder, moment, size):
     write(path, json.dumps({**{k: moment.get(k) or "" for k in ("light", "about")}, **json.loads(read(path))}, ensure_ascii=False, indent=1))
 
 
-def in_game(project, surface, sizes=None, only=None):
+def in_game(project, surface, sizes=None, only=None, settings=None):
+    """The game itself, once for each setting."""
+    done = [one_way(view, surface, sizes, only) for view in ways(project, settings)]
+    return [folder for folder, _, _ in done], *done[0][1:]
+
+
+def one_way(project, surface, sizes, only):
     """Hand the moments to the game's own capture command and check that it saved them."""
     command = project.config.get("capture")
     if not command:
         raise Stop("Set `capture` in .snowproof/config.yaml: the command that stages the moments in the game. See reference/engines.md.")
     moments, wanted = chosen(project, surface, only), sizes_of(project, sizes)
-    out = project.state / "runs" / surface / "game"
+    out = project.state / "runs" / surface / titled("game", project)
     for w, h in wanted:
         for moment in moments:  # Otherwise a capture that fails would leave the old ones, and they would pass.
             (out / f"{w}x{h}" / f"{moment['name']}.json").unlink(missing_ok=True)
-    begin(out, {"surface": surface, "from": "the game", "layout": layouts(project, surface).get("layout")}, sizes or only)
+    begin(out, {"surface": surface, "from": "the game", "layout": layouts(project, surface).get("layout"), "with": project.setting and project.setting.name}, sizes or only)
     plan = out / "plan.json"
     write(plan, json.dumps({"surface": surface, "out": out.as_posix(), "sizes": wanted, "elements": project.elements(surface),
                             "moments": [{k: v for k, v in m.items() if k != "file"} for m in moments]}, ensure_ascii=False, indent=1, default=str))
@@ -211,4 +259,4 @@ def in_game(project, surface, sizes=None, only=None):
             inspect(out / f"{w}x{h}", moment, (w, h))
     finish(project, surface, out, moments, wanted)
     say(f"{amount(moments, wanted)}: {project.short(out)}")
-    return ["game"], [m["name"] for m in moments], [f"{w}x{h}" for w, h in wanted]
+    return out.name, [m["name"] for m in moments], [f"{w}x{h}" for w, h in wanted]

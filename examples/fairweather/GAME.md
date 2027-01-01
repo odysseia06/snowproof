@@ -16,6 +16,7 @@ A small browser game: `game/`. The same files would serve any engine.
 
 ## Input
 - Keyboard and mouse, gamepad later. Prompts show the label on the player's own keyboard.
+- English and German. The whole interface can be a fifth larger.
 - Flying needs only faster and slower. The ship steers itself along the course set on the chart.
 - Actions: `use`, `ballast`, `patch`, `chart`, `back`, `choose`.
 

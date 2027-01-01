@@ -36,6 +36,9 @@ public interface ISnowproofStage
     IEnumerable<KeyValuePair<string, Vector2>> World();         // Points in the world, 0 to 1 from the top left. May be empty.
 }
 
+/// Optional, on the same class: what the game did because of the moment's last step, such as "moored".
+public interface ISnowproofEvents { IEnumerable<string> Events(); }
+
 public class SnowproofCapture : MonoBehaviour
 {
     public static ISnowproofStage Stage;
@@ -104,10 +107,12 @@ public class SnowproofCapture : MonoBehaviour
         yield return new WaitForEndOfFrame();
         Save(path + ".off2.png");
         Stage.Hide(false);
-        File.WriteAllText(path + ".json", Json.Write(new Dictionary<string, object> {
+        var record = new Dictionary<string, object> {
             ["moment"] = moment["name"], ["light"] = Get(moment, "light"), ["about"] = Get(moment, "about"), ["size"] = new List<object> { Screen.width, Screen.height },
             ["world"] = Stage.World().ToDictionary(p => p.Key, p => (object)new List<object> { p.Value.x, p.Value.y }),
-            ["elements"] = elements, ["inks"] = new List<object>(), ["texts"] = texts }));
+            ["elements"] = elements, ["inks"] = new List<object>(), ["texts"] = texts };
+        if (Stage is ISnowproofEvents told) record["events"] = told.Events().Cast<object>().ToList();
+        File.WriteAllText(path + ".json", Json.Write(record));
         Debug.Log($"Snowproof: {path}, {elements.Count} elements, {texts.Count} texts");
         Time.timeScale = speed;
         yield return null;
