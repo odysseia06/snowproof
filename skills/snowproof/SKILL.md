@@ -1,6 +1,7 @@
 ---
 name: snowproof
-description: Design, build, change and review game interfaces in any engine - HUD, prompts, inventory, crafting, map, menus, management screens. Use when asked to plan, find a look for, mock up, redesign, build, test or critique a game's UI, or when game text is hard to read. Use it instead of a web design skill for anything inside a game. Keeps what the player learns, where it stands and how it looks as three layers the owner approves one by one.
+description: Design, build, change and review game interfaces in any engine - HUD, prompts, inventory, crafting, map, menus, management screens. Use when asked to plan, find a look for, mock up, redesign, build, test or critique a game's UI, or when game text is hard to read. Use it instead of a web design skill for anything inside a game, its icons and illustrations included. Keeps what the player learns, where it stands and how it looks as three layers the owner approves one by one.
+argument-hint: "[start | meaning | layout | look | picture | build | change | review] [surface]"
 ---
 
 # Snowproof: game interfaces
@@ -29,15 +30,24 @@ python <skill>/scripts/snowproof.py status
 
 `<skill>` is the folder of this file. Run it anywhere inside the game. It says what is approved, what changed since, which questions are open, and what comes next. It needs Python 3.10 with `pyyaml`, `pillow` and `numpy`, and for mockups an installed Chrome, Edge or Chromium. If something is missing, ask before you install it.
 
-| The request | Do | Read |
-|---|---|---|
-| First time in this game | `init`, then write `GAME.md` with the owner | `reference/start.md` |
-| What should this screen tell the player? | Layer 1 | `reference/meaning.md` |
-| Where does everything go? Support another screen shape | Layer 2 | `reference/layout.md` |
-| Find a look, replace a look, "I hate this UI" | Layer 3. Layers 1 and 2 first if they don't exist | `reference/art.md` |
-| Build it in the game | Engine notes and the approved layers | `reference/engines.md` |
-| Change something | "Changing something", below | the guide of that layer |
-| Review, critique, "is this readable?" | Findings with evidence. You change nothing | `reference/review.md` |
+## Commands
+
+The owner can call this skill with one of these words, often with a surface behind it: `look inventory`, `review hud`. Most just say what they want. Both lead to the same row.
+
+| Word | The request | Do | Read |
+|---|---|---|---|
+| `start` | First time in this game | `init`, then write `GAME.md` with the owner | `reference/start.md` |
+| `meaning` | What should this screen tell the player? | Layer 1 | `reference/meaning.md` |
+| `layout` | Where does everything go? Support another screen shape | Layer 2 | `reference/layout.md` |
+| `look` | Find a look, replace a look, "I hate this UI" | Layer 3. Layers 1 and 2 first if they don't exist | `reference/art.md` |
+| `picture` | Icons, illustrations, scenes, "it looks like AI" | Pictures that share one hand. The look comes first if there is none | `reference/picture.md` |
+| `build` | Build it in the game | Engine notes and the approved layers | `reference/engines.md` |
+| `change` | Change something | "Changing something", below | the guide of that layer |
+| `review` | Review, critique, "is this readable?" | Findings with evidence. You change nothing | `reference/review.md` |
+
+A word never skips a layer. If the owner asks for `look` and nothing says what the screen tells the player, say so and start there.
+
+Called with nothing: run `status`, say in two sentences where the game stands and what you would do next, list the words with what each is for, and wait.
 
 With layers 1 and 2, also read what fits the surface: `reference/hud.md` for what shows during play, `reference/screens.md` for what the player opens.
 
@@ -90,6 +100,7 @@ A scenario is a list of repeatable moments. The same moments are drawn by every 
 | `sheet hud a --weak` | The worst texts, enlarged |
 | `sheet hud game --beside a` | Is the game drawn as finely as the mockup? Each element of both, enlarged |
 | `board` | One page where the owner compares layers and looks in the same moment |
+| `press scene.png --out ui/art/scene.png` | No question: it prints a render or a drawing in the approved ink and colours. See `reference/picture.md` |
 
 Take the sizes from the game: base size, smallest window, orientation. Take the light from the game too: its brightest scene, its darkest and its whitest. Text that passes in a green meadow can vanish on snow.
 
@@ -98,7 +109,7 @@ Take the sizes from the game: base size, smallest window, orientation. Take the 
 ```
 GAME.md                     the game in two pages: who plays, where, the rules the owner set
 ui/<surface>/               semantics.yaml, layout.yaml, art.md, scenarios/*.yaml
-ui/shared/                  design-system.md, tokens.yaml, components.yaml
+ui/shared/                  design-system.md, tokens.yaml, components.yaml, pictures.md
 .snowproof/config.yaml      engine, sizes, key labels, the capture command
 .snowproof/approvals.yaml   who agreed to what, in their words
 .snowproof/approved/        every approved version

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Words for each job: `start`, `meaning`, `layout`, `look`, `picture`, `build`, `change` and `review`. Called with nothing, the skill says where the game stands.
+- A guide for icons, illustrations and scenes: what a picture has to say, where to get it, how to keep all of them in one hand, and how to note where each came from.
+- `press` prints a render, a drawing, an old print or a generated scene in the approved ink and colours.
+
 ## 0.3.1
 
 - A link to the code now finds the definition even when a call stands alone on an earlier line, as in GDScript, Python and Lua. Before, a change to such a function could go unnoticed.

@@ -56,6 +56,7 @@ Take care over these, because they make the difference between a mockup and a ga
 - **One strong idea, carried through.** Every part comes from the same world, down to how a blocked key looks.
 - **Values are drawn, not only written.** A gauge is filled by the real number.
 - **Every state is its own drawing:** blocked, busy, danger, empty, selected. And never by colour alone.
+- **Pictures by one hand.** Icons, emblems and scenes follow `picture.md`. Until the owner has chosen a direction, one finished picture for each is enough to judge it.
 - **Real type.** Two families at most, chosen for the game, with figures of equal width. Check their licence and their letters for every language.
 - **Depth and edges** that fit the material, and separate it from any background.
 
@@ -75,7 +76,7 @@ Fix what is broken, then open the pictures at full size, in each light. At half 
 - **Leads with:** the idea, in one sentence.
 - **Plays like:** what the player notices first in one of the moments.
 - **Downside:** the real one, such as slow to scan, weak at night or a lot of work.
-- **Cost:** what has to be built, including art.
+- **Cost:** what has to be built, and how many pictures it needs, from which source.
 
 Say which one you recommend and why. Then ask one question: which direction? The owner may combine two, change one or reject them all. After a rejection, ask what felt wrong before drawing more.
 

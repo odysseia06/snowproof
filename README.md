@@ -113,7 +113,18 @@ Say what you want in your own words:
 - "Make the HUD work on ultrawide. Leave the art alone."
 - "Review the HUD. Can you read everything at night and on snow?"
 
-Your agent picks the skill up by itself. To call it by name, type `/snowproof:snowproof` in Claude Code or `$snowproof:snowproof` in Codex.
+Your agent picks the skill up by itself. To call it by name, type `/snowproof:snowproof` in Claude Code or `$snowproof:snowproof` in Codex. If you copied the folder instead, it is `/snowproof` or `$snowproof`. One of these words behind it goes straight to a job, and nothing behind it tells you where your game stands:
+
+| Word | What you get |
+|---|---|
+| `start` | The project set up, and two pages about your game |
+| `meaning hud` | What the HUD tells the player and lets them do |
+| `layout hud` | Where everything stands, on every screen |
+| `look hud` | Several looks to choose from |
+| `picture hud` | Icons, illustrations and scenes that look made by one hand |
+| `build hud` | The approved design in your game |
+| `change hud` | One change, and proof that nothing else moved |
+| `review hud` | What can't be read or doesn't work, with pictures |
 
 You choose by looking. The agent makes a page where all variants show the same moment side by side, and it records a layer as approved only with your own words.
 

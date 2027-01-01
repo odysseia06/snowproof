@@ -17,6 +17,7 @@
     measure                      contrast, size, clipping and how much of the view is covered
     sheet hud airmail [--weak]   all pictures on one page, or the worst texts enlarged
     board                        the page on which the owner compares and chooses
+    press scene.png --out a.png  a render or drawing, printed in the approved ink and colours
   Decisions (only with the owner's own words)
     approve hud layout --said "..."
     reopen hud layout panel --because "..."
@@ -33,7 +34,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
-    from sp import approvals as agreed, board, change, check, discover, shoot, sources, tokens
+    from sp import approvals as agreed, board, change, check, discover, press, shoot, sources, tokens
     from sp.store import FILES, LAYERS, Project, Stop, dump, read, say, write
 except ModuleNotFoundError as error:
     sys.exit(f"Missing Python package: {error.name}. Run: pip install pyyaml pillow numpy")
@@ -329,6 +330,8 @@ def main(words=None):
     add("measure", run_measure, some_surface, ("variant", {"nargs": "?"}), ("--all", {"action": "store_true"}))
     add("sheet", run_sheet, surface, ("variant", {}), ("--only", SEVERAL), ("--gray", {"action": "store_true"}), ("--weak", {"action": "store_true"}), ("--beside", {}))
     add("board", lambda a, p: say(f"Open {board.build(p)}"))
+    add("press", lambda a, p: press.run(p, a.picture, a.out, a.colours, a.lines, a.drawn, a.size), ("picture", {}), ("--out", {"required": True}),
+        ("--colours", SEVERAL), ("--lines", {"type": float, "default": 6}), ("--drawn", {"action": "store_true"}), ("--size", {}))
     add("approve", run_approve, surface, layer, ("--said", {"required": True}), ("--only", SEVERAL))
     add("reopen", run_reopen, surface, layer, ("parts", {"nargs": "+"}), ("--because", {"required": True}))
     add("restore", run_restore, surface, layer, ("--at", {"type": int}))

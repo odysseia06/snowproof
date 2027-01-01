@@ -12,10 +12,17 @@ SKILL = ROOT / "skills" / "snowproof"
 class Skill(unittest.TestCase):
     def test_header(self):
         lines = (SKILL / "SKILL.md").read_text(encoding="utf-8").split("\n")
-        self.assertEqual((lines[0], lines[1], lines[3]), ("---", "name: snowproof", "---"))
+        self.assertEqual((lines[0], lines[1], lines[4]), ("---", "name: snowproof", "---"))
+        self.assertTrue(lines[3].startswith("argument-hint: "))
         description = lines[2].removeprefix("description: ")
         self.assertLess(len(description), 500)
         self.assertNotIn(": ", description)  # It would end the YAML value early.
+
+    def test_words_are_the_same_everywhere(self):
+        text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        hint = re.search(r'argument-hint: "\[([^\]]+)\]', text)[1].split(" | ")
+        self.assertEqual(hint, re.findall(r"^\| `(\w+)` \|", text.split("## Commands")[1].split("\n## ")[0], re.M))
+        self.assertEqual(hint, re.findall(r"^\| `(\w+)(?: hud)?` \|", (ROOT / "README.md").read_text(encoding="utf-8"), re.M))
 
     def test_files_named_in_the_text_exist(self):
         for page in SKILL.rglob("*.md"):
