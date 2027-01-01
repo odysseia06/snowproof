@@ -86,6 +86,7 @@
     if (moment.frame) Object.assign(world.style, { backgroundImage: `url("${S.root}${moment.frame}")`, backgroundSize: "cover", backgroundPosition: "center" });
     const root = make("div", { position: "fixed", left: `${s.left * s.k}px`, top: 0, width: `${s.w}px`, height: `${s.h}px`, transform: `scale(${s.k})`, transformOrigin: "0 0" }, { moment: moment.name, scenario: moment.scenario || "", light: moment.light || "" });
     root.id = "stage";
+    root.style.setProperty("--grey", (layout.base || [1920, 1080])[1] / 1080);  // The same size on the screen, whatever base the layout uses.
     hooks.before && root.insertAdjacentHTML("beforeend", hooks.before(moment) || "");
     for (const [name, region] of Object.entries(layout.regions || {})) {
       const shown = (region.holds || []).filter((e) => e in moment.shows), at = box(region, s, moment);
@@ -144,9 +145,9 @@
   };
   const style = make("style");
   style.textContent = `html,body{margin:0;height:100%;overflow:hidden;background:#222}*{box-sizing:border-box}
-    .grey{font:600 23px/1.2 system-ui,sans-serif;color:#fff;background:#23272dee;border:2px solid #fff8;padding:3px 14px 4px;height:100%}
-    .grey small{display:block;font:500 20px/1.2 system-ui,sans-serif;color:#cfd6de}.grey.blocked{border-style:dashed}.grey.danger{border-width:5px;border-color:#fff}
-    .grey kbd{display:inline-block;font:inherit;line-height:1.05;border:2px solid #fff;padding:0 8px}`;
+    .grey{font:600 calc(23px*var(--grey))/1.2 system-ui,sans-serif;color:#fff;background:#23272dee;border:2px solid #fff8;padding:calc(3px*var(--grey)) calc(14px*var(--grey)) calc(4px*var(--grey));height:100%}
+    .grey small{display:block;font:500 calc(20px*var(--grey))/1.2 system-ui,sans-serif;color:#cfd6de}.grey.blocked{border-style:dashed}.grey.danger{border-width:5px;border-color:#fff}
+    .grey kbd{display:inline-block;font:inherit;line-height:1.05;border:2px solid #fff;padding:0 calc(8px*var(--grey))}`;
   style.textContent += S.css || "";  // The approved tokens, as `tokens --as css` writes them. A page's own rules come later and win.
   document.head.prepend(style);
   addEventListener("DOMContentLoaded", () => look || draw());

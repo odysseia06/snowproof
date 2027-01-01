@@ -22,6 +22,15 @@ class Sources(Game):
         self.put("state.py", "# the height of it all\nself = make()\nself.height = 4\n")
         self.assertEqual(sources.look(self.root, "state.py:height")["line"], 3)
 
+    def test_a_call_on_its_own_line_is_not_the_definition(self):
+        from sp import sources
+        self.put("hand.gd", "func _input(event):\n\tmatch event:\n\t\tKEY_E: act(1)\n\t\t_:\n\t\t\tact(chosen())\n\t\t\tkit.act(2, {\"a\": 1})\n\nfunc act(id) -> void:\n\tpass\n")
+        self.assertEqual(sources.look(self.root, "hand.gd:act")["line"], 8)
+        self.put("hand.py", "def go():\n    act(\n        1)\n\ndef act(n):\n    pass\n")
+        self.assertEqual(sources.look(self.root, "hand.py:act")["line"], 5)
+        self.put("hand.cpp", "void Go()\n{\n  Hand(\n    2);\n}\nAHand::Hand(int a,\n    int b)\n{\n}\n")
+        self.assertEqual(sources.look(self.root, "hand.cpp:Hand")["line"], 6)
+
     def test_the_definition_is_found_and_watched(self):
         from sp import sources
         for name, (code, line) in CODE.items():

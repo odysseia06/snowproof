@@ -218,6 +218,36 @@ for w, h in plan["sizes"]:
 GERMAN = """{"1,234.5": "1.234,5", "{} l": "{} Liter", "Strain the water": "Wasser filtern", "Needs a cloth": "Braucht ein Tuch", "Moored at {}": "Vertäut in {}"}"""
 
 
+class Base(Game):
+    def test_grey_text_is_as_large_on_screen_whatever_the_base(self):
+        from sp import shoot
+        from sp.browser import Browser
+        sizes = []
+        for factor in (1, 0.6):
+            numbers = lambda *given: ", ".join(str(round(n * factor)) for n in given)
+            self.put("ui/hud/layout.yaml", f"surface: hud\nbase: [{numbers(1920, 1080)}]\nscale: smallest\nsafe: 0\nregions: {{a: {{at: top, size: [{numbers(900, 200)}], holds: [water]}}, b: {{at: bottom, size: [{numbers(900, 200)}], holds: [strain]}}}}\n")
+            folder = shoot.prepare(self.project(), "hud")
+            with Browser() as browser:
+                browser.size(1920, 1080)
+                shoot.load(browser, (folder / "grey.html").as_uri() + "?bare")
+                browser.run("snowproof.show('stream.ready')")
+                sizes.append(browser.run("(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.grey span')); return r.getBoundingClientRect().height; })()"))
+        self.assertAlmostEqual(*sizes, delta=1)
+
+    def test_a_larger_interface_has_larger_grey_text(self):
+        from sp import shoot
+        from sp.browser import Browser
+        self.change(".snowproof/config.yaml", "keys: {use: E}", "keys: {use: E}\nsettings: {huge: {scale: 1.5}}")
+        folder, heights = shoot.prepare(self.project(), "hud"), []
+        with Browser() as browser:
+            browser.size(1920, 1080)
+            for way in ("", "&with=huge"):
+                shoot.load(browser, (folder / "grey.html").as_uri() + "?bare" + way)
+                browser.run("snowproof.show('stream.ready')")
+                heights.append(browser.run("(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.grey span')); return r.getBoundingClientRect().height; })()"))
+        self.assertAlmostEqual(heights[1] / heights[0], 1.5, delta=0.1)
+
+
 class Settings(Game):
     """Other ways to play: a gamepad, a larger interface, another language."""
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- A link to the code now finds the definition even when a call stands alone on an earlier line, as in GDScript, Python and Lua. Before, a change to such a function could go unnoticed.
+- Grey mockups use the same text size on screen whatever base a layout has.
+
 ## 0.3.0
 
 - Settings: every moment can also be drawn and checked with gamepad labels, a larger interface, another language, or longer words (`shoot hud --with german,large`).

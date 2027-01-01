@@ -9,7 +9,7 @@ DEFINES = (r"\b(func|function|def|fn|sub|void|bool|int|float|double|string|var|l
            r"interface|record|property|public|private|protected|internal|static|export|readonly|local|global|pub|auto|"
            r"UPROPERTY|UFUNCTION|get|set)\b")
 # A method without any of those words: `offers() {`, `FText AShip::GasText() const`.
-METHOD = r"^\s*(?!(?:if|else|while|for|foreach|switch|return|await|new|yield|throw|case|elif|not|and|or)\b)(?:[\w<>\[\],:*&~?]+[\s*&]+)*(?:\w+(?:::|\.))*%s\s*\((?:[^;{]*$|[^;{]*\)[^;{]*\{)"
+METHOD = r"^\s*(?!(?:if|else|while|for|foreach|switch|return|await|new|yield|throw|case|elif|not|and|or|match|with|assert|raise)\b)(?:[\w<>\[\],:*&~?]+[\s*&]+)*(?:\w+(?:::|\.))*%s\s*\((?:[^;{]*$|[^;{]*\)[^;{]*\{)"
 
 
 def split(source):
@@ -34,6 +34,26 @@ def look(root, source):
             "why": "; ".join(missing)}
 
 
+def defined(lines, i, word, method):
+    """Is the thing defined on this line, and not only used?"""
+    text = lines[i]
+    start, end = word.search(text).span()
+    if re.search(DEFINES + r"[^({=;]*$", text[:start]):
+        return True
+    if not method.match(text):
+        return False
+    kind = re.sub(r"(?:\w+(?:::|\.))+$", "", text[:start]).strip()
+    if kind and not kind.endswith(":"):
+        return True
+    # `offers() {` begins a method. `offers()` alone on its line is a call, unless a body follows.
+    depth, rest = 0, "\n".join([text[end:], *lines[i + 1:i + 12]])
+    for at, letter in enumerate(rest):
+        depth += (letter == "(") - (letter == ")")
+        if letter == ")" and not depth:
+            return rest[at + 1:].lstrip().startswith(("{", ":", "const"))
+    return False
+
+
 def one(root, source):
     path, name = split(source)
     file = root / path
@@ -48,7 +68,7 @@ def one(root, source):
     if not hits:
         return {"line": None, "version": None, "why": f"no {name} in {path}"}
     method = re.compile(METHOD % re.escape(last))
-    start = next((i for i in hits if method.match(lines[i]) or re.search(DEFINES + r"[^({=;]*$", lines[i][:word.search(lines[i]).start()])),
+    start = next((i for i in hits if defined(lines, i, word, method)),
                  next((i for i in hits if not re.match(r"\s*(//|#(?!\[|define|include)|--|/?\*|;)", lines[i])), hits[0]))
     block = "\n".join(re.sub(r"\s+", " ", text).strip() for text in body(lines, start))
     return {"line": start + 1, "version": digest(block), "why": ""}
