@@ -428,7 +428,8 @@ def page(project, surface, look, sheet, needs, seen, folder, layout, out):
         notes = [f"{component['is']}." if component.get("is") else "", f"{described_by['draws']}." if described_by.get("draws") else "",
                  "The edges keep their shape and the middle stretches with the words: keep it plain between the pink lines." if entry.get("slice") else "",
                  entry.get("about") or ""]
-        parts.append(f'<section><h2>{safe(base)}</h2><div class="two"><div><ul class="tells">{tells}</ul>{"".join(f"<p>{safe(re.sub(r'[{}]', '', n))}</p>" for n in notes if n)}'
+        remarks = "".join("<p>" + safe(re.sub(r"[{}]", "", note)) + "</p>" for note in notes if note)
+        parts.append(f'<section><h2>{safe(base)}</h2><div class="two"><div><ul class="tells">{tells}</ul>{remarks}'
                      f'<p class="size"><b>{w} × {h} px</b> canvas. On a {(layout.get("base") or [1920, 1080])[1]}-line screen it is {entry["size"][0]} × {entry["size"][1]}.</p>'
                      f'<table><caption>The game writes here. Leave calm ground.</caption><tr><th>Place<th>Longest text<th>Room, px</tr>{words}</table></div>'
                      f'<div class="canvas"><img src="templates/{quote(base)}.template.png" alt="The canvas of {safe(base)} with its guides" style="aspect-ratio:{w}/{h}">'
