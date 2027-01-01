@@ -113,7 +113,8 @@ class Approvals:
     def picture(self, name, version):
         return self.project.state / "approved" / "pictures" / (version + name[name.rindex("."):])
 
-    def approve(self, surface, layer, said, only=None):
+    def approve(self, surface, layer, said, only=None, words=None):
+        """`words` are what the look writes beyond layer 1. With the look, the owner agrees to them."""
         project = self.project
         status = self.status(surface, layer)
         if not status:
@@ -141,6 +142,8 @@ class Approvals:
         against = {name: needs for name, needs in against.items() if needs}
         if against:
             entry["against"] = against
+        if "(mock)" in chosen and words is not None:
+            entry["words"] = words
         if layer == "semantics":
             seen = {name: sources.look(project.root, parts[name]["source"])["version"] for name in chosen
                     if isinstance(parts.get(name), dict) and parts[name].get("source")}

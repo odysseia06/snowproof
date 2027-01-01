@@ -431,6 +431,66 @@ def unlike(project, surface, by_size, game="game"):
     return found
 
 
+def letters(text):
+    return set(re.findall(r"[^\W\d_]{2,}", str(text).casefold()))
+
+
+def strings(value):
+    """Every text in what a scenario shows, without the names of states and reasons. Nobody reads those."""
+    if isinstance(value, dict):
+        return [text for key, part in value.items() if key not in ("state", "blocked") for text in strings(part)]
+    return [text for part in value for text in strings(part)] if isinstance(value, list) else [str(value)]
+
+
+def bare(text):
+    """A text without its numbers, which change from moment to moment."""
+    return re.sub(r"\d+", "0", text.casefold())
+
+
+def added(project, surface, variant, by_size):
+    """Texts with a word that layer 1 doesn't have, as {bare text: (text, element)}.
+    A label is one of these, and so is everything that was written to fill a space."""
+    elements, moments, found = project.elements(surface), {m["name"]: m for m in project.moments(surface)}, {}
+    for size, shots in by_size.items():
+        for name in shots:
+            path = project.state / "runs" / surface / variant / size / f"{name}.json"
+            if name not in moments or not path.exists():
+                continue
+            moment, data = moments[name], json.loads(read(path))
+            agreed = strings(moment["shows"]) + [text for want in expected(moment, elements).values() for text in want["says"]]
+            agreed += [(elements.get(element) or {}).get(field) or "" for element in moment["shows"] for field in ("verb", "gesture")]
+            agreed += [item.get("key") or "" for item in data["elements"]]
+            known, whole = set().union(*map(letters, agreed)), [plain(text) for text in agreed]
+            drawn = [(text["text"], text.get("element")) for text in data.get("texts") or []]
+            # What the game draws itself is only in `says`.
+            drawn += [(item["says"], item["id"]) for item in data["elements"] if item.get("says") and not any(plain(text) in plain(item["says"]) for text, _ in drawn)]
+            for text, element in drawn + [(text, None) for text in data.get("loose") or []]:
+                if letters(text) - known and not any(plain(text) in one for one in whole):
+                    found.setdefault(bare(text), (text, str(element or "outside every element").split(".")[-1]))
+    return found
+
+
+def own_words(project, surface):
+    """What the look in art.md writes beyond layer 1, or None without pictures that show it."""
+    art = project.layer(surface, "art")
+    mock = Path(art.data["mock"]).stem if art and art.data.get("mock") else None
+    shots = pictures(project, surface, [mock]).get((surface, mock)) if mock else None
+    return [text for text, _ in added(project, surface, mock, shots).values()] if shots else None
+
+
+def unagreed(project, approvals, surface, variant, by_size):
+    """The texts that neither layer 1 nor the approved look has, as (text, element)."""
+    if variant == "grey" or "+" in variant:  # The grey page names every element, and a setting says the same in other words.
+        return []
+    agreed = []
+    if approvals.status(surface, "art").get("(mock)", ("new",))[0] == "approved":
+        agreed = approvals.now[surface, "art", "(mock)"]["entry"].get("words")
+        if agreed is None:  # Approved before words were kept, or without pictures.
+            agreed = own_words(project, surface) or []
+    agreed = set(map(bare, agreed))
+    return [found for text, found in added(project, surface, variant, by_size).items() if text not in agreed]
+
+
 def pictures(project, surface=None, only=None, asked=None, small=None, jumps=None, old=None):
     """Check every record against the design. Returns {(surface, variant): {size: {moment: problems}}}.
 

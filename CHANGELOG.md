@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- A guide for the words on screen. Agents write more than a player needs, so each text has to say what the player would miss without it. Keys, reasons, prices, states and the game's own voice stay. The idea comes from [yap-free](https://github.com/odysseia06/yap-free).
+- `check` points out words that neither layer 1 nor the approved look has, in every look and in the running game, and what a mockup writes around its elements. Approving a look keeps its words.
+- `clarify` also takes out what nobody needs.
+
 ## 0.5.0
 
 - `brainstorm`: the agent talks with you in rounds, brings ideas from your game's world, shows sketches early, and writes what you want on one page, `direction.md`. The other steps start from it, and ask one round when it doesn't answer.

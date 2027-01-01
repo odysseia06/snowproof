@@ -1,6 +1,6 @@
 {
   "name": "snowproof",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Design, build, test and review game interfaces in any engine: HUD, prompts, inventory, crafting, maps, menus and management screens. It asks what you want, keeps meaning, layout and art apart so that hand-drawn art can replace any look, and checks the running game.",
   "author": {
     "name": "Snowproof contributors"

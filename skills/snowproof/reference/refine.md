@@ -9,7 +9,7 @@ Each word names what may change. That is the promise to the owner, so it goes in
 | `bolder` | "It's bland", "it could be any game" | `hud:art`, `shared:art` |
 | `quieter` | "It's too loud", "it's in the way" | `hud:art`, `shared:art` |
 | `distill` | "There's too much on screen" | `hud:semantics`, then layout and art |
-| `clarify` | "Nobody understands this prompt" | `hud:semantics`, and the game's texts |
+| `clarify` | "Nobody understands this prompt", "it talks too much" | `hud:semantics`, and the game's texts |
 | `colorize` | "It's grey", "the colours mean nothing" | `shared:art`, `hud:art` |
 | `typeset` | "The text is hard to read", "the font is wrong" | `shared:art`, `hud:art` |
 | `animate` | "It feels dead", "I didn't notice it" | `hud:art`, `shared:art` |
@@ -51,7 +51,8 @@ When the pictures are drawn by a person, `bolder`, `quieter` and `colorize` are 
 
 ## clarify
 
-- Collect every word on screen: what the scenarios say, and the game's own text files.
+- Collect every word on screen: what the scenarios say, what the look adds, and the game's own text files.
+- Decide for each: drop, say better, keep or add, as in `words.md`. First ask whether the player needs it, then whether they understand it. A clearer version of a useless sentence is still useless.
 - A prompt says what happens: "Patch the tear", not "Interact". A refusal says what to do: "Too fast. Slow to 3 m/s", not "Not possible". A warning names the trouble and the time left.
 - One thing has one name, the one in `GAME.md`. Numbers carry their unit. No codes, no exclamation marks.
 - Write for the smallest region and the longest language. `shoot hud --mock grey --with all --check` shows what no longer fits.

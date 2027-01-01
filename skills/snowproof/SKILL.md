@@ -1,6 +1,6 @@
 ---
 name: snowproof
-description: Design, build, change and review game interfaces in any engine - HUD, prompts, inventory, crafting, map, menus. Use when asked to plan, brainstorm, find a look for, mock up, redesign, build, test, refine or critique a game's UI, to put hand-drawn UI art into a game, or when game text is hard to read. Use it instead of a web design skill for anything inside a game, icons included. Keeps what the player learns, where it stands and how it looks as three layers the owner approves one by one.
+description: Design, build, change and review game interfaces in any engine - HUD, prompts, inventory, crafting, map, menus. Use when asked to plan, brainstorm, find a look for, mock up, redesign, build, test, refine or critique a game's UI, to put hand-drawn UI art into a game, or when its text is unreadable or wordy. Use it instead of a web design skill for anything inside a game, icons included. Keeps what the player learns, where it stands and how it looks as three layers the owner approves one by one.
 argument-hint: "[start | brainstorm | meaning | layout | look | picture | handmade | build | change | review | bolder | quieter | distill | clarify | colorize | typeset | animate | adapt | harden | onboard | polish] [surface]"
 ---
 
@@ -60,7 +60,7 @@ All of these follow `reference/refine.md`. Each may touch only what its row name
 | `bolder` | Bland, could be any game | Art |
 | `quieter` | Too loud, in the way | Art |
 | `distill` | Too much on screen | Meaning, then the others |
-| `clarify` | Prompts, warnings and labels nobody understands | Meaning |
+| `clarify` | Words that nobody understands, or nobody needs | Meaning |
 | `colorize` | Colours without a job, or none | Art |
 | `typeset` | Letters that are hard to read or don't fit | Art |
 | `animate` | Changes that nobody notices, a dead screen | Art |
@@ -76,6 +76,8 @@ A word never skips a layer. If the owner asks for `look` and nothing says what t
 Called with nothing: run `status`, say in two sentences where the game stands, and name the two or three words that would help most now, each with its reason and the line to type. Then list the others in one line each, and wait. Start nothing by yourself.
 
 With layers 1 and 2, also read what fits the surface: `reference/hud.md` for what shows during play, `reference/screens.md` for what the player opens.
+
+Before you write any text that a player will read, in any layer, read `reference/words.md`. You tend to write more than they need, and it makes a game look generated.
 
 Not every job needs all of this. Clipped text, a wrong key label or one weak colour is a defect: fix it, check it in the running game, done. Use the layers for a surface that is new, that gets a new look, or that keeps changing.
 
@@ -125,7 +127,7 @@ A scenario is a list of repeatable moments. The same moments are drawn by every 
 | Command | What it answers |
 |---|---|
 | `shoot hud --mock grey` | What does the layout look like with no art at all? |
-| `shoot hud --mock a --mock b --check` | Do these looks still show what was agreed, where it was agreed? |
+| `shoot hud --mock a --mock b --check` | Do these looks still show what was agreed, where it was agreed? Words that a look adds are pointed out |
 | `shoot hud --game --check` | Does the real game? A prompt that stays after its action is done fails here, and what stands apart from the approved mockup is pointed out. |
 | `shoot hud --mock a --with german,large` | Does it still hold in another language, larger, or on a gamepad? They are named under `settings` in the config |
 | `measure` | Can it be read? Contrast right behind the letters, size, clipping, share of the view covered |
@@ -160,5 +162,6 @@ Inside a game, use this skill and not one made for web pages, such as Impeccable
 - You looked at pictures from the running game, at every size, in every light and with every setting that applies. A mockup or an editor view doesn't count.
 - `check` and `measure` are clean, or you say what isn't and why.
 - Nothing outside the scope changed.
+- No text is there to fill a space. What a look writes beyond layer 1, you named to the owner.
 - What the owner has not decided is listed as a question, not built.
 - You say what you did not check. Pictures can't show whether a player understands the screen or notices it in time. Only someone playing can.

@@ -52,6 +52,15 @@
     }
     return found;
   }
+  // What a mockup writes around its elements. Nothing in the layers knows about it.
+  function loose(stage) {
+    const found = [], walk = stage && document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
+    for (let node = walk && walk.nextNode(); node; node = walk.nextNode()) {
+      const parent = node.parentElement, text = node.data.replace(/\s+/g, " ").trim();
+      if (text && !parent.closest("[data-ui], style, script") && parent.checkVisibility({ opacityProperty: true, visibilityProperty: true })) found.push(text);
+    }
+    return found;
+  }
   const nodes = [...document.querySelectorAll("[data-ui]")].filter((n) => n.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
   return {
     size: [innerWidth, innerHeight],
@@ -61,6 +70,7 @@
         says: told(n).replace(/\s+/g, " ").trim(), key: key ? told(key).trim() : "" };
     }),
     inks: [],
+    loose: loose(document.querySelector("#stage[data-moment]")),
     ...(window.snowproof.events ? { events: window.snowproof.events() } : {}),
     texts: nodes.filter((n) => !n.parentElement.closest("[data-ui]")).flatMap((n) => texts(n, n.dataset.ui)),
   };

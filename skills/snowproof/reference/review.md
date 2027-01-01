@@ -42,7 +42,7 @@ Open the pictures at full size. The contact sheet only shows that something diff
 Go through them in this order, and write down what you see before reading the code that made it:
 
 1. **First look.** What do you notice first? Is that what matters most in this moment?
-2. **Every word.** Read all text aloud to yourself. Is it clear to someone who doesn't know the code? Is the same thing always called the same?
+2. **Every word.** Read all text aloud to yourself. Is it clear to someone who doesn't know the code? Is the same thing always called the same? Would the player miss it if it were gone (`words.md`)?
 3. **Every key.** List each key shown, and what it promises.
 4. **Every state.** What is selected, possible, blocked, running? How do you know, without colour?
 5. **Every size.** What is cut, moved, far from the eye or needlessly large?

@@ -44,7 +44,7 @@ An answer about what the player may know or do is a wish about gameplay. It goes
 
 After the first round, words stop helping. Make one page, `.snowproof/runs/brainstorm.html`, and open it for the owner. It is thrown away later.
 
-- Four to six sketches of **the same small thing**: one reading and one prompt, in the worst moment, over a real frame of the game. Take the game's own words and numbers.
+- Four to six sketches of **the same small thing**: one reading and one prompt, in the worst moment, over a real frame of the game. Take the game's own words and numbers, and add none (`words.md`).
 - **Far apart.** Spread them over opposites: in the world or on the glass, full or nearly empty, exact or rough, printed or painted or built or lit, solemn or playful. Two that look alike in grey are one sketch.
 - **Rough, but with real type.** Spend on the whole page what one finished element would cost. It answers "which way?", not "is it finished?".
 - A letter and one sentence under each. No praise.

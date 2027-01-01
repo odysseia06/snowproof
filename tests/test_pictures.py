@@ -163,6 +163,40 @@ art({ water: plate, strain: plate }, { after: (m) => m.step === "full" ? `<div d
         self.assertIn("1 break with the agreed layers", output)
         self.assertIn("strain is on screen, but must not be at this moment   (stream.full 1920x1080)", output)
 
+    def test_words_that_nobody_agreed_to(self):
+        self.put(".snowproof/mocks/hud/wordy.html", """<!doctype html><meta charset="utf-8"><script src="data.js"></script><script src="../mock.js"></script>
+<style>p{margin:0;font:700 20px Arial;color:#fff;background:#111}</style><script>art({
+  water: (v) => `<p><small>Water</small> <b>${v.text}</b> <i>${v.text} is not much</i></p>`,
+  strain: (v) => `<p><kbd>${v.key}</kbd> <b>${v.text}</b> <i>${v.reason}</i> <i style="display:none">Hidden</i></p>` }, { before: () => "<p style='position:absolute;left:900px'>Field kit</p>" });</script>""")
+        output = self.run_tool("shoot", "hud", "--mock", "wordy", "--check")  # Worth a look, but not wrong.
+        self.assertIn("words that nobody agreed to: '0 l is not much' (water), 'Field kit' (outside every element), 'Water' (water). Does", output)
+        self.change("ui/hud/art.md", "surface: hud", "surface: hud\nmock: .snowproof/mocks/hud/wordy.html")
+        self.assertIn("nobody agreed to", self.run_tool("check"))
+        self.approve_all()
+        self.assertNotIn("nobody agreed to", self.run_tool("check"))  # The owner saw them and said yes.
+        # A page that draws with the game's files stays the same when those change. Its new words are still new.
+        log = self.root / ".snowproof/approvals.yaml"
+        self.assertIn("words:\n  - 0 l is not much\n  - Field kit\n  - Water\n", log.read_text(encoding="utf-8"))
+        kept = log.read_text(encoding="utf-8")
+        self.change(".snowproof/approvals.yaml", "  - Field kit\n", "")
+        self.assertIn("words that nobody agreed to: 'Field kit' (outside every element). Does", self.run_tool("check"))
+        log.write_text(kept, encoding="utf-8")
+        self.put("game.html", """<!doctype html><meta charset="utf-8"><body style="margin:0;background:#345"><div id="ui"></div><script>
+window.snowproof = { show(name, m) { const strain = m.shows.strain; ui.innerHTML = `<b data-ui="hud.water" style="position:absolute;left:40px;top:950px"><i>Water</i> <i>${m.shows.water.says}</i></b>` +
+  (strain ? `<b data-ui="hud.strain" data-state="${strain.blocked ? "blocked" : "normal"}" style="position:absolute;left:700px;top:790px"><kbd>E</kbd> <i>Strain the water</i> <i>${strain.blocked ? "Needs a cloth" : "Stay hydrated"}</i></b>` : ""); },
+  hide(off) { ui.style.display = off ? "none" : ""; } };</script>""")
+        output = self.run_tool("shoot", "hud", "--url", (self.root / "game.html").as_uri(), "--check")
+        self.assertIn("words that nobody agreed to: 'Stay hydrated' (strain). Does", output)
+
+    def test_words_the_scenario_carries_are_agreed(self):
+        from sp import check
+        self.change("ui/hud/scenarios/stream.yaml", "      water: 0 l\n", "      water: {says: 0 l, state: low, rows: [{name: Stream, left: 3 min}]}\n")
+        data = self.record("stream.no-cloth", water={"says": "0 l Stream 3 min low"}, strain={"says": "E Strain the water. Needs a cloth", "state": "blocked"})
+        data["texts"] = [{"element": "hud.water", "text": text, "box": [60, 980, 90, 30]} for text in ("0 l", "STREAM", "3", "min", "low")]
+        self.put(".snowproof/runs/hud/game/1920x1080/stream.no-cloth.json", json.dumps(data))
+        found = check.added(self.project(), "hud", "game", {"1920x1080": {"stream.no-cloth": []}})
+        self.assertEqual(list(found.values()), [("low", "water")])  # The name of a state isn't a text. Case doesn't matter.
+
     def test_an_element_too_wide_for_its_region_is_not_squeezed_in_silence(self):
         self.put(".snowproof/mocks/hud/wide.html", """<!doctype html><meta charset="utf-8"><script src="data.js"></script><script src="../mock.js"></script>
 <script>const plate = (v) => `<p style="margin:0;white-space:nowrap;font:700 60px Arial;color:#fff;background:#111">${v.key ? `<kbd>${v.key}</kbd> ` : ""}${v.text} ${v.reason}${"and more ".repeat(3)}</p>`; art({ water: plate, strain: plate });</script>""")

@@ -139,7 +139,7 @@ def run_check(args, project, shot=None):
     show_problems("Worth a look", report.warnings)
     wrong = len(report.errors)
     variants, asked, small = shot or (None, None, None)
-    jumps, old, hints = [], [], len(report.warnings)
+    jumps, old, hints, approvals = [], [], len(report.warnings), agreed.Approvals(project)
     results = check.pictures(project, args.surface, variants, asked, small, jumps, old)
     for (surface, variant), by_size in results.items():
         count = sum(len(p) for shots in by_size.values() for p in shots.values())
@@ -171,6 +171,11 @@ def run_check(args, project, shot=None):
             off, moment, size = max(times)
             hints += 1
             say(f"  worth a look: {element} is up to {off:.0f} px off from the approved mockup   ({moment} {size}" + (f" and {len(times) - 1} more)" if len(times) > 1 else ")"))
+        extra = check.unagreed(project, approvals, surface, variant, by_size)
+        if extra:
+            hints += 1
+            say("  worth a look: words that nobody agreed to: " + ", ".join(f"{text!r} ({element})" for text, element in extra[:12])
+                + (f" and {len(extra) - 12} more" if len(extra) > 12 else "") + ". Does the player need each of them? See reference/words.md")
     late = {}
     for surface, variant, size, moments in old:
         late.setdefault((surface, variant), set()).update(moments)
@@ -354,7 +359,7 @@ def main(words=None):
 
 
 def run_approve(args, project):
-    entry = agreed.Approvals(project).approve(args.surface, args.layer, args.said, args.only)
+    entry = agreed.Approvals(project).approve(args.surface, args.layer, args.said, args.only, check.own_words(project, args.surface) if args.layer == "art" and args.surface != "shared" else None)
     say(f"Approved {args.surface} {args.layer}, number {entry['id']}: {', '.join(entry['parts'])}")
 
 

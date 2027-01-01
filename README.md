@@ -67,6 +67,14 @@ Someone had changed a rule, and the game still offered to throw the line after t
 
 It compares what happened, too. If holding a blocked key moors the ship anyway, the screen can still look right, so a moment can say which events the game must report, or that there must be none.
 
+### No words to fill the space
+
+Agents like to write. They explain the button beside the button, greet the player, and invent a "SYS 04 // ONLINE" because a corner looked empty. Snowproof asks of each text what the player would miss without it, and keeps what they need: keys, reasons, prices, and your game's own voice. Then it points out what a look or the game says without your yes:
+
+```
+  worth a look: words that nobody agreed to: 'Fly safe, captain!' (post), 'All systems normal' (speed). Does the player need each of them? See reference/words.md
+```
+
 ### With a gamepad, in German, or larger
 
 Name the other ways people play your game, and every moment is drawn and checked once more for each:
@@ -151,7 +159,7 @@ These make what is there better in one way, and change nothing else:
 | `bolder hud` | It's bland |
 | `quieter hud` | It's too loud |
 | `distill hud` | There is too much of it |
-| `clarify hud` | Nobody understands the prompts |
+| `clarify hud` | Nobody understands the prompts, or they talk too much |
 | `colorize hud` | The colours mean nothing |
 | `typeset hud` | The text is hard to read |
 | `animate hud` | It feels dead, or you miss what changes |
