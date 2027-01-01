@@ -10,12 +10,15 @@ from urllib.parse import quote
 
 from PIL import Image
 
-from . import check, tokens
+from . import check, handmade, tokens
 from .browser import Browser
-from .store import Stop, load_yaml, read, say, write
+from .store import WRITTEN, Stop, load_yaml, read, say, write, written
 
 HERE = Path(__file__).parent
 GREY = '<!doctype html><meta charset="utf-8"><title>%s, grey layout</title><script src="data.js"></script><script src="../mock.js"></script>\n'
+PICTURED = WRITTEN + ''' from %s.yaml, beside this file. Change that one. -->
+<!doctype html><meta charset="utf-8"><title>%s: %s</title>%s<script src="data.js"></script><script src="../mock.js"></script><script>art({})</script>
+'''
 
 # A game may still be loading its scripts when its page is done.
 READY = "(async () => { for (let i = 0; i < 40; i++) { if (window.snowproof?.show) return true; await new Promise((go) => setTimeout(go, 100)); } return false; })()"
@@ -47,7 +50,7 @@ def frame_size(project, frame, known={}):
     return known[path]
 
 
-def prepare(project, surface):
+def prepare(project, surface, wanted=()):
     """Write what the mockup pages read: data.js, mock.js and the grey page."""
     folder = project.state / "mocks" / surface
     moments = []
@@ -61,6 +64,16 @@ def prepare(project, surface):
     data = {"surface": surface, "root": "../../../", "elements": project.elements(surface), "keys": project.config.get("keys") or {},
             "layouts": {name: load_yaml(read(project.root / path), path) for name, path in layouts(project, surface).items()},
             "css": tokens.css(tokens.rows_of(project)), "moments": moments, "settings": {}}
+    for sheet in project.sheets(surface):
+        if wrong := handmade.mistakes(project, surface, sheet):
+            if sheet.name in wanted:
+                raise Stop(f"The sheet of {sheet.name} needs a correction first:\n{wrong}")
+            continue  # Somebody is still writing it. The other looks don't have to wait.
+        data.setdefault("sheets", {})[sheet.name] = handmade.ready(project, surface, sheet)
+        page = folder / f"{sheet.name}.html"
+        if not page.exists() or written(page):  # A page of its own keeps its drawings, and the sheet replaces some of them.
+            css = f'<link rel="stylesheet" href="{sheet.name}.css">' if page.with_suffix(".css").exists() else ""
+            write(page, PICTURED % (sheet.name, surface, sheet.name, css))
     for name in project.settings():
         view = project.under(name)
         data["settings"][name] = {"keys": view.setting.keys, "scale": view.setting.scale, "longer": view.setting.longer, "words": view.setting.table,
@@ -188,7 +201,7 @@ def in_browser(project, surface, mocks, layout=None, sizes=None, only=None, url=
             pages.append((view, url, folder, moments))
             begin(folder, {"surface": surface, "from": url, "layout": known.get("layout"), "with": view.setting and view.setting.name}, sizes or only)
     else:
-        folder = prepare(project, surface)
+        folder = prepare(project, surface, mocks)
         for name in mocks:
             page = folder / f"{name}.html"
             if not page.exists():

@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 from . import geometry, sources
-from .store import LAYERS, Setting, Stop, digest, load_yaml, page_text, read, shown, tokens_in
+from .store import LAYERS, Setting, Sheet, Stop, digest, load_yaml, page_text, read, shown, tokens_in
 
 KINDS = {
     "reading": ("question", "says", "appears"),
@@ -142,7 +142,7 @@ def looks(project, layer, elements, report):
             if token not in project.shared.token_names:
                 report.error(at("elements", name), f"{name}: no token {token} in shared/tokens.yaml")
     mock = layer.data.get("mock")
-    if mock and not (project.root / mock).exists():
+    if mock and not (project.root / mock).exists() and not Sheet.beside(project.root, project.root / mock):
         report.error(layer.where, f"no mockup at {mock}")
 
 
@@ -382,6 +382,9 @@ def mark(project, surface, moment, layout, page=None):
     """What a picture was made from. When this changes, the picture is out of date and proves nothing."""
     made_of = {"wants": expected(moment, project.elements(surface)), **{k: moment.get(k) for k in ("state", "world", "frame", "scene")}, "layout": layout,
                **{k: moment[k] for k in ("with", "happens") if k in moment}}
+    sheet = Sheet.beside(project.root, page) if page else None
+    if sheet:  # Only the pictures in this moment: a new drawing of the gas says nothing about a chart without it.
+        made_of["pictures"] = {name: version for element in moment["shows"] if element in sheet.elements for name, version in sheet.versions(element).items()}
     return digest(json.loads(json.dumps(made_of, default=str))) + (digest(page_text(page)) if page and page.exists() else "")
 
 

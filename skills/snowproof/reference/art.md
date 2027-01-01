@@ -7,7 +7,7 @@ The result: a direction the owner chose by looking, `ui/<surface>/art.md`, and t
 - The approved meaning and layout. Each direction draws all of it.
 - What the owner has settled, and what they said they dislike, in their words. When an old look is being replaced, it is something to avoid. Don't offer a polished version of it.
 
-One or two questions are usually enough: what should the player feel or notice first, and what would be wrong even if it looked good?
+- `ui/shared/direction.md`: what they want it to feel like, the sketch they came nearest to, and who draws. If it is missing or says nothing about the look, brainstorm first (`brainstorm.md`). It saves you three directions nobody wanted.
 
 ## 2. Get real frames
 
@@ -24,7 +24,7 @@ Ask of each:
 - Does the interface exist inside that world, or only for the player?
 - What is the one drawing that nobody would find in another game?
 
-Three to five directions. If two would look the same in grey, they are one direction in two colours, so replace one. To drop a direction, delete its page. Its pictures then leave the board.
+Three to five directions. All of them answer `direction.md`. One may break one of its lines, if you say which and why. If two would look the same in grey, they are one direction in two colours, so replace one. To drop a direction, delete its page. Its pictures then leave the board.
 
 Two habits to watch in yourself:
 
@@ -56,6 +56,7 @@ Take care over these, because they make the difference between a mockup and a ga
 - **One strong idea, carried through.** Every part comes from the same world, down to how a blocked key looks.
 - **Values are drawn, not only written.** A gauge is filled by the real number.
 - **Every state is its own drawing:** blocked, busy, danger, empty, selected. And never by colour alone.
+- **Drawn by a person?** Then you write no page for it. A sheet says which picture goes where (`handmade.md`).
 - **Pictures by one hand.** Icons, emblems and scenes follow `picture.md`. Until the owner has chosen a direction, one finished picture for each is enough to judge it.
 - **Real type.** Two families at most, chosen for the game, with figures of equal width. Check their licence and their letters for every language.
 - **Depth and edges** that fit the material, and separate it from any background.
@@ -89,7 +90,7 @@ Say which one you recommend and why. Then ask one question: which direction? The
 surface: hud
 mock: .snowproof/mocks/hud/airmail.html
 elements:
-  gas: {component: ticket, draws: The ship's envelope, filled as far as the gas goes}
+  gas: {component: ticket, draws: "The ship's envelope, filled as far as the gas goes"}
   throw-line: {component: order}
 ---
 # The HUD as post

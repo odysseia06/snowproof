@@ -34,6 +34,8 @@ Make the scale the same as the engine's own, or the numbers will mean something 
 
 ## Deciding where
 
+How much interface the owner wants to see stands in `ui/shared/direction.md`, under "Presence". If it is open, show two layouts that answer it differently instead of asking in words.
+
 - **The question decides the place.** What the player checks while acting stands near where they look. What they check between actions stands at the edge.
 - **One place, one kind of message.** Players learn places before they learn words.
 - **Things read together stand together.** Gas and ballast answer one question, so they are neighbours.

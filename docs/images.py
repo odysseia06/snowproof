@@ -1,6 +1,7 @@
 """Make the pictures of the README again, from the example's own captures. Shoot them first, as examples/fairweather/README.md says.
 
-kiln.webp is not made here. It shows a second small game, which was used to test the guides and is not in this repository."""
+kiln.webp is not made here. It shows a second small game, which was used to test the guides and is not in this repository.
+kit.webp is not made here either. It is a part of the page that `kit hud` writes, from a copy of the example."""
 
 from pathlib import Path
 

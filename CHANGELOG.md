@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0
+
+- `brainstorm`: the agent talks with you in rounds, brings ideas from your game's world, shows sketches early, and writes what you want on one page, `direction.md`. The other steps start from it, and ask one round when it doesn't answer.
+- Words that refine one thing and leave the rest alone: `bolder`, `quieter`, `distill`, `clarify`, `colorize`, `typeset`, `animate`, `adapt`, `harden`, `onboard` and `polish`. Each says which layer it may touch.
+- `handmade`: replace the art with pictures drawn by hand, all of it or one element. A sheet says which picture belongs where and where the game writes on it. The mockup draws it with states, stretching edges, gauges and needles, and nobody writes code.
+- `kit` makes the folder for whoever draws: canvases, states, places for words with their longest text, and every moment to paint over.
+- `check` finds missing pictures and states, wrong names, squeezed or soft pictures, and grounds that should be transparent.
+- Approvals keep every version of a picture. A new drawing makes only its own element worth another look.
+- Called with nothing, the skill suggests the words that would help most now.
+
 ## 0.4.0
 
 - Words for each job: `start`, `meaning`, `layout`, `look`, `picture`, `build`, `change` and `review`. Called with nothing, the skill says where the game stands.

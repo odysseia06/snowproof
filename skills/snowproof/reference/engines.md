@@ -114,6 +114,17 @@ Words such as Space and Esc need a wider key cap, and mouse buttons and gamepad 
 - Figures of equal width, so a running number doesn't shake. Use the font's tabular figures, or another font.
 - Fonts drawn small and scaled up look soft. Use distance field or vector text, or draw at the final size.
 
+**Finished pictures.** The sheet of a handmade look gives sizes, places for words and the edges that don't stretch. Each engine has its own names for them:
+
+| Engine | Edges that keep their shape | Filled by a value |
+|---|---|---|
+| Unity | uGUI: borders in the Sprite Editor, Image Type Sliced. UI Toolkit: `-unity-slice-left` and the other three | Image Type Filled, `fillAmount` |
+| Unreal | Brush, Draw As Box. Margin is a part of the picture from 0 to 1, not pixels | Progress Bar with the picture as fill |
+| Godot | `NinePatchRect`, or `StyleBoxTexture` with `texture_margin_*` | `TextureProgressBar` |
+| Browser | `border-image` with `fill` | `clip-path: inset()` |
+
+Edges come out too thick when the files are larger than their place, as with `scale: 2`. Unreal and Godot draw one pixel of the picture as one unit: give the element twice the size and a scale of 0.5, or import stretched pictures at half size. In Unity set the sprite to 200 pixels per unit, or `-unity-slice-scale: 0.5`. (Read in the source of Unreal 5.8 and Godot 4.9 and in Unity 6000.5, not built yet.)
+
 **Focus.** With a gamepad or keyboard something is always focused, or nothing works. Set the first focus when a screen opens, give it back when a window on top closes, and check that focus can't land on something hidden. In Unreal a `UUserWidget` takes no focus until `bIsFocusable` is set, and the focus frame shows only after a key or pad was used.
 
 **Cost.** Redraw what changed. A HUD that rebuilds every frame costs more than it shows. Measure it in the running game, on the weakest machine you support.

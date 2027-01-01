@@ -4,10 +4,14 @@
 decided gets lost. Beside each entry, .snowproof/approved/ keeps the file as it was.
 """
 
+import shutil
+
 import yaml
 
 from . import sources
-from .store import FILES, LAYERS, Layer, Shared, Stop, digest, dump, load_yaml, player_facing, read, today, told, write
+from .store import FILES, LAYERS, MOCK, Layer, Shared, Stop, digest, dump, load_yaml, page_text, player_facing, read, today, told, write
+
+KEPT = "pictures.yaml"  # Which pictures a version had. The files themselves are in approved/pictures/, each version once.
 
 
 class Approvals:
@@ -50,6 +54,9 @@ class Approvals:
                 needs[f"layout {region}"] = digest(project.parts(surface, "layout")[region])
             for token in sorted(project.art_tokens(surface, part)):
                 needs[f"token {token}"] = digest(project.shared.token_names.get(token))
+            sheet = project.approved_sheet(surface)
+            for name, version in sheet.versions(part).items() if sheet and part in sheet.elements else []:
+                needs[f"picture {name}"] = version
         return needs
 
     def status(self, surface, layer):
@@ -103,6 +110,9 @@ class Approvals:
     def kept(self, entry):
         return self.project.state / "approved" / ("%04d-%s-%s" % (entry["id"], entry["surface"], entry["layer"]))
 
+    def picture(self, name, version):
+        return self.project.state / "approved" / "pictures" / (version + name[name.rindex("."):])
+
     def approve(self, surface, layer, said, only=None):
         project = self.project
         status = self.status(surface, layer)
@@ -120,6 +130,10 @@ class Approvals:
             raise Stop(f"Still open: {', '.join(waiting)}. Ask the owner, write the answer into the element and take "
                        "the question out of `open`, or approve the other parts with --only.")
         self.check_order(surface, layer, chosen)
+        sheet = project.approved_sheet(surface) if layer == "art" else None
+        bare = [name for name in chosen if sheet and name in sheet.elements and not sheet.versions(name)]
+        if bare:
+            raise Stop(f"Nobody has drawn {', '.join(bare)} yet, so there is nothing to approve. Use --only for what is finished.")
         parts = project.parts(surface, layer)
         entry = {"id": (self.log[-1]["id"] + 1) if self.log else 1, "on": today(), "did": "approve", "surface": surface,
                  "layer": layer, "said": said, "parts": {name: digest(parts[name]) if name in parts else None for name in chosen}}
@@ -144,9 +158,14 @@ class Approvals:
                 write(folder / "scenarios" / path.name, read(path))
             mock = project.layer(surface, layer).data.get("mock")
             if mock:
-                for path in {(project.root / mock).with_suffix(s) for s in (".html", ".css", ".js")}:
+                for path in map((project.root / mock).with_suffix, MOCK):
                     if path.exists():
                         write(folder / path.name, read(path))
+            sheet = project.approved_sheet(surface) if layer == "art" else None
+            if sheet:
+                write(folder / KEPT, dump(sheet.versions()))
+                for name, version in sheet.versions().items():
+                    copy(project.root / name, self.picture(name, version))
         self.save(entry)
         return entry
 
@@ -157,7 +176,7 @@ class Approvals:
         for name in chosen:
             for need in self.upstream(surface, layer, name):
                 kind, _, part = need.partition(" ")
-                if kind == "token":
+                if kind in ("token", "picture"):
                     continue
                 state = self.status(surface, kind).get(part, ("new", ""))[0]
                 if state not in ("approved", "look again"):
@@ -189,7 +208,9 @@ class Approvals:
         if not path.exists():
             return None
         if part == "(mock)":
-            return {"version": known["version"]}
+            mock = Layer(layer, read(path), str(path)).data.get("mock")
+            page, pictures = folder / mock.rsplit("/")[-1], folder / KEPT
+            return {"page": mock, "version": digest(page_text(page)), **({"pictures": load_yaml(read(pictures), KEPT) or {}} if pictures.exists() else {})}
         return Layer(layer, read(path), str(path)).parts.get(part)
 
     def restore(self, surface, layer, number=None):
@@ -201,6 +222,15 @@ class Approvals:
         target = self.project.ui / surface
         put_back = []
         for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+            if path.name == KEPT:
+                for name, version in (load_yaml(read(path), KEPT) or {}).items():
+                    place = self.project.root / name
+                    if not place.exists() or place.read_bytes() != self.picture(name, version).read_bytes():
+                        if place.exists():
+                            copy(place, self.project.state / "replaced" / f"{surface}-{place.name}")
+                        copy(self.picture(name, version), place)
+                        put_back.append(name)
+                continue
             if path.parent.name == "scenarios":
                 place = target / "scenarios" / path.name
             elif path.name not in (*FILES.values(), "tokens.yaml", "components.yaml", "design-system.md"):
@@ -215,6 +245,12 @@ class Approvals:
             write(place, read(path))
             put_back.append(self.project.short(place))
         return entries[-1], put_back
+
+
+def copy(source, target):
+    if not target.exists() or target.read_bytes() != source.read_bytes():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
 
 
 def differences(old, new, path=""):

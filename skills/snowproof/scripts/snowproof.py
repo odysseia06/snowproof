@@ -18,6 +18,7 @@
     sheet hud airmail [--weak]   all pictures on one page, or the worst texts enlarged
     board                        the page on which the owner compares and chooses
     press scene.png --out a.png  a render or drawing, printed in the approved ink and colours
+    kit hud --pictures art/hud   a folder for whoever draws it by hand: canvases, states, places for words
   Decisions (only with the owner's own words)
     approve hud layout --said "..."
     reopen hud layout panel --because "..."
@@ -34,13 +35,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
-    from sp import approvals as agreed, board, change, check, discover, press, shoot, sources, tokens
+    from sp import approvals as agreed, board, change, check, discover, handmade, press, shoot, sources, tokens
     from sp.store import FILES, LAYERS, Project, Stop, dump, read, say, write
 except ModuleNotFoundError as error:
     sys.exit(f"Missing Python package: {error.name}. Run: pip install pyyaml pillow numpy")
 
 VERBS = {"semantics": "says", "layout": "stands", "art": "looks"}
-IGNORE = "# Made again at any time. Everything else in .snowproof belongs in git.\nruns/\nscope/\nscope.yaml\nreplaced/\nfound.yaml\nboard.html\n"
+IGNORE = "# Made again at any time. Everything else in .snowproof belongs in git.\nruns/\nscope/\nscope.yaml\nkit/\nreplaced/\nfound.yaml\nboard.html\n"
 
 
 def init(args):
@@ -81,6 +82,10 @@ def status(args, project):
         say()
     for surface, layer, text in rows:
         say(f"{surface:<14} {layer:<10} {text}")
+    for surface in project.surfaces():
+        for sheet in project.sheets(surface):
+            done, needed = handmade.progress(project, surface, sheet)
+            say(f"{surface:<14} {sheet.name:<10} {done} of {needed} pictures are in {sheet.data['pictures']}/" + ("" if done == needed else f". `kit {surface} --look {sheet.name}` lists the rest"))
     waiting = [f for f in change.attention(project) if f[4] not in ("new", "open")]
     if waiting:
         say("\nNeeds another look")
@@ -99,8 +104,9 @@ def status(args, project):
 def following(project, approvals, asked, outside):
     if not (project.root / "GAME.md").exists():
         return "write GAME.md with the owner (reference/start.md)."
+    wishes = "" if (project.shared.folder / "direction.md").exists() else "ask the owner what they want from it (reference/brainstorm.md), then "
     if not project.surfaces():
-        return "describe what the first surface tells the player and lets them do (reference/meaning.md)."
+        return wishes + "describe what the first surface tells the player and lets them do (reference/meaning.md)."
     if outside:
         return "something outside the agreed scope changed. Put it back, or ask the owner to widen the scope."
     if asked:
@@ -109,7 +115,7 @@ def following(project, approvals, asked, outside):
     for surface in project.surfaces():
         for layer in LAYERS:
             if not project.layer(surface, layer):
-                return f"{surface} has no {layer} yet ({guides[layer]})."
+                return f"{surface} has no {layer} yet ({guides[layer]})." + (" Nothing says what the owner wants it to look like: brainstorm first (reference/brainstorm.md)." if wishes and layer == "art" else "")
             states = {state for state, _ in approvals.status(surface, layer).values()}
             if states - {"approved"}:
                 return f"show the owner {surface} {layer} on the board and ask for a yes ({guides[layer]})."
@@ -128,6 +134,7 @@ def run_check(args, project, shot=None):
     check.files(project, report)
     check.settings(project, report)
     check.components(project, report)
+    handmade.sound(project, report)
     show_problems("Wrong", report.errors)
     show_problems("Worth a look", report.warnings)
     wrong = len(report.errors)
@@ -332,6 +339,8 @@ def main(words=None):
     add("board", lambda a, p: say(f"Open {board.build(p)}"))
     add("press", lambda a, p: press.run(p, a.picture, a.out, a.colours, a.lines, a.drawn, a.size), ("picture", {}), ("--out", {"required": True}),
         ("--colours", SEVERAL), ("--lines", {"type": float, "default": 6}), ("--drawn", {"action": "store_true"}), ("--size", {}))
+    add("kit", lambda a, p: handmade.kit(p, a.surface, a.look, a.pictures, a.scale, a.model), surface, ("--look", {"default": "handmade"}), ("--pictures", {}),
+        ("--scale", {"type": float}), ("--from", {"dest": "model"}))
     add("approve", run_approve, surface, layer, ("--said", {"required": True}), ("--only", SEVERAL))
     add("reopen", run_reopen, surface, layer, ("parts", {"nargs": "+"}), ("--because", {"required": True}))
     add("restore", run_restore, surface, layer, ("--at", {"type": int}))

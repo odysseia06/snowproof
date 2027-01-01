@@ -4,6 +4,8 @@ The result: `ui/<surface>/semantics.yaml` and its scenarios, approved by the own
 
 ## Begin with moments
 
+What the owner wants the player to feel and to find out stands in `ui/shared/direction.md`, under "Playing". If it says nothing about this surface, ask one round first (`brainstorm.md`).
+
 Write down the moments this surface serves, four to eight of them:
 
 1. **Doing:** what the player is doing, with which hands, and how much time they have.

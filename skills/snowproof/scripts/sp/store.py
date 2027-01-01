@@ -2,6 +2,7 @@
 
 import copy
 import datetime
+import functools
 import hashlib
 import json
 import re
@@ -15,6 +16,7 @@ FILES = {"semantics": "semantics.yaml", "layout": "layout.yaml", "art": "art.md"
 # Changing one of these only touches the wiring. The player sees the same, so later layers stay approved.
 WIRING = ("source", "command", "note")
 FRAME = ("base", "scale", "safe", "centred", "clear", "reflow", "focus")
+PICTURES = (".png", ".webp", ".svg")
 
 
 class Stop(Exception):
@@ -108,7 +110,8 @@ class Layer:
         mock = data.get("mock")
         if mock and root:
             page = root / mock
-            parts["(mock)"] = {"page": mock, "version": digest(page_text(page)) if page.exists() else "missing"}
+            sheet = Sheet.beside(root, page)
+            parts["(mock)"] = {"page": mock, "version": digest(page_text(page)) if page.exists() or sheet else "missing", **({"pictures": sheet.versions()} if sheet else {})}
         return parts
 
     def line(self, *path):
@@ -124,8 +127,79 @@ class Layer:
 
 
 def page_text(page):
-    """A mockup and the style sheet and script with the same name."""
-    return "".join(read(p) for p in (page, page.with_suffix(".css"), page.with_suffix(".js")) if p.exists())
+    """A mockup and the style sheet, script and sheet of pictures with the same name."""
+    return "".join(read(p) for p in map(page.with_suffix, MOCK) if p.exists() and (p.suffix != ".yaml" or is_sheet(p)) and not written(p))
+
+
+MOCK = (".html", ".css", ".js", ".yaml")
+WRITTEN = "<!-- Written by snowproof.py"
+
+
+def written(page):
+    """A page the tool makes from a sheet. It says nothing that the sheet doesn't."""
+    return page.suffix == ".html" and read(page).startswith(WRITTEN)
+
+
+def stamp(path):
+    seen = path.stat()
+    return path, seen.st_mtime_ns, seen.st_size
+
+
+@functools.lru_cache(4096)
+def file_version(path, *_):
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:10]
+
+
+@functools.lru_cache(256)
+def sheet_data(path, *_):
+    data = load_yaml(read(path), path)
+    return data if isinstance(data, dict) and data.get("pictures") else None
+
+
+def is_sheet(path):
+    return sheet_data(*stamp(path)) is not None
+
+
+class Sheet:
+    """A look made of finished pictures: which file belongs to which element, and what the engine writes on it.
+    It lies beside the mockup page with the same name."""
+
+    def __init__(self, root, path):
+        self.root, self.path, self.name = root, path, path.stem
+        self.data = sheet_data(*stamp(path))
+        self.folder = (root / str(self.data["pictures"])).resolve()
+        if not self.folder.is_relative_to(root.resolve()):
+            raise Stop(f"{path.name}: `pictures` has to be a folder inside the game, counted from its root.")
+        self.scale = float(self.data.get("scale") or 1)
+        self.elements = {name: entry if isinstance(entry, dict) else {} for name, entry in (self.data.get("elements") or {}).items()}
+        self.names = sorted(p.name for p in self.folder.iterdir() if p.is_file()) if self.folder.is_dir() else []
+
+    @classmethod
+    def beside(cls, root, page):
+        path = page.with_suffix(".yaml")
+        return cls(root, path) if path.exists() and is_sheet(path) else None
+
+    def base(self, element):
+        """The name its files begin with. Several elements can share one picture."""
+        return str(self.elements.get(element, {}).get("picture") or element)
+
+    def picture(self, element, state="normal", part=""):
+        """The file for one state, such as gas.danger.png, or None while nobody has drawn it."""
+        stem = ".".join(filter(None, (self.base(element), state if state != "normal" else "", part)))
+        return next((self.folder / (stem + end) for end in PICTURES if stem + end in self.names), None)
+
+    def versions(self, element=None):
+        """Every file that is there for one element, or for all of them, with a mark that changes when it is drawn again."""
+        bases = {self.base(e) for e in ([element] if element else self.elements)}
+        found = {}
+        for name in self.names:
+            stem, _, rest = name.partition(".")
+            if stem in bases and re.fullmatch(r"([a-z]+\.){0,2}(png|webp|svg)", rest):
+                found[self.short(name)] = file_version(*stamp(self.folder / name))
+        return found
+
+    def short(self, name):
+        return (self.folder / name).relative_to(self.root.resolve()).as_posix()
 
 
 class Shared:
@@ -297,6 +371,18 @@ class Project:
                 return name
         return None
 
+    def sheets(self, surface):
+        """The looks of a surface that are made of finished pictures."""
+        return [Sheet(self.root, path) for path in sorted((self.state / "mocks" / surface).glob("*.yaml")) if is_sheet(path)]
+
+    def approved_sheet(self, surface):
+        """The sheet of the look that art.md names, if it is made of pictures."""
+        key = (surface, "sheet")
+        if key not in self._layers:
+            art = self.layer(surface, "art")
+            self._layers[key] = Sheet.beside(self.root, self.root / art.data["mock"]) if art and art.data.get("mock") else None
+        return self._layers[key]
+
     def component_tokens(self, name):
         """Every token a component uses, in any of its fields."""
         return tokens_in(self.shared, self.shared.components.get(name))
@@ -305,7 +391,8 @@ class Project:
         entry = (self.parts(surface, "art").get(element)) or {}
         if not isinstance(entry, dict):
             return set()
-        return tokens_in(self.shared, entry) | self.component_tokens(entry.get("component"))
+        sheet = self.approved_sheet(surface)
+        return tokens_in(self.shared, [entry, sheet.elements.get(element) if sheet else None]) | self.component_tokens(entry.get("component"))
 
     def scenarios(self, surface):
         folder = self.ui / surface / "scenarios"

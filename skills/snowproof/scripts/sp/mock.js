@@ -75,6 +75,51 @@
     return { ...given, name, entry, says, text: says.join(" "), key: entry.input ? S.keys[entry.input] || entry.input : "",
       state: given.blocked ? "blocked" : given.state || "normal", reason: reason ? reason.says : "", word, moment };
   }
+  // A look made of finished pictures, from the sheet with the same name as this page. The pictures come from the sheet's folder,
+  // and the engine's part is done here: the words, how far something is full, and where a needle points.
+  const sheet = (S.sheets || {})[decodeURIComponent(location.pathname.split("/").pop()).replace(/\.html$/, "")];
+  function pictured(v, e) {
+    const [w, h] = e.size, part = (kind) => (e.files[v.state] || {})[kind] || (e.files.normal || {})[kind], ground = part("base");
+    if (!ground) return grey(v);  // Nobody has drawn it yet.
+    const node = make("div", { position: "relative", display: "grid", height: `${h}px`, ...(e.slice ? { minWidth: `${w}px`, width: "max-content" } : { width: `${w}px` }) });
+    const layer = (src, css) => {
+      const picture = make("img", { position: "absolute", inset: 0, width: "100%", height: "100%", ...css });
+      picture.src = S.root + src;
+      picture.alt = "";
+      node.append(picture);
+    };
+    layer(ground, e.slice && { visibility: "hidden" });
+    if (e.slice) {
+      const [t, r, b, l] = e.slice, url = `url("${S.root}${ground}")`;
+      node.append(make("div", { position: "absolute", inset: 0, borderStyle: "solid", borderColor: "transparent", borderWidth: `${t}px ${r}px ${b}px ${l}px`,
+        borderImage: `${url} ${(100 * t) / h}% ${(100 * r) / w}% ${(100 * b) / h}% ${(100 * l) / w}% fill` }));
+    }
+    const along = ({ of = 100, value = "value" }, [from, to], free) => {
+      const share = (v[value] ?? 0) / of;
+      return from + (to - from) * (free ? share : Math.min(1, Math.max(0, share)));
+    };
+    if (e.fill && part("full")) {
+      const from = e.fill.from || "left", to = along(e.fill, e.fill.between || { left: [0, w], right: [w, 0], top: [0, h], bottom: [h, 0] }[from]);
+      const off = { left: [0, w - to, 0, 0], right: [0, 0, 0, to], top: [0, 0, h - to, 0], bottom: [to, 0, 0, 0] }[from];
+      layer(part("full"), { clipPath: `inset(${off.map((n) => `${n}px`).join(" ")})` });
+    }
+    if (e.turn && part("needle")) {
+      const [x, y] = e.turn.about, between = e.turn.between || [0, 360];
+      layer(part("needle"), { transformOrigin: `${x}px ${y}px`, transform: `rotate(${along(e.turn, between, Math.abs(between[1] - between[0]) >= 360)}deg)` });
+    }
+    for (const { name, text, at: [x, y, wide, high], align, css, colours } of e.words) {
+      const says = text ? word(text) : name === "key" ? v.key : name === "reason" ? v.reason || v.entry.gesture : v.says[name - 1];
+      if (says === undefined || says === "") continue;
+      // A picture that stretches grows with its words. The key's place keeps its size.
+      const place = !e.slice ? { position: "absolute", left: `${x}px`, top: `${y}px`, width: `${wide}px` }
+        : { position: "relative", gridArea: "1 / 1", margin: `${y}px ${w - x - wide}px 0 ${x}px`, whiteSpace: "nowrap", ...(name === "key" ? { justifySelf: "start", width: `${wide}px` } : { minWidth: `${wide}px` }) };
+      const spot = make(name === "key" ? "kbd" : "span", { ...place, height: `${high}px`, display: "flex", alignItems: "center", justifyContent: ends[align], textAlign: align === "centre" ? "center" : align,
+        overflowX: "clip", lineHeight: 1.15, ...css, color: colours[v.state] || colours.normal });
+      spot.textContent = says;
+      node.append(spot);
+    }
+    return node;
+  }
   const grey = (v) => `<div class="grey ${v.state}"><small>${v.name}</small>${v.entry.input ? `<kbd>${v.key}</kbd> ` : ""}` +
     `<span>${[v.says.length ? "" : v.entry.verb, ...v.says, v.reason].filter(Boolean).join(" · ") || "&nbsp;"}</span></div>`;
 
@@ -107,7 +152,7 @@
         const v = values(element, moment.shows[element], moment);
         const node = make("div", stack ? { gridArea: "1 / 1", minWidth: 0, minHeight: 0 } : {}, { ui: `${S.surface}.${element}`, state: v.state });
         node.className = element;
-        const made = look ? (look[element] || (() => `<b style="color:#f0f">no drawing for ${element}</b>`))(v, moment) : grey(v);
+        const made = look ? (look[element] || (sheet ? grey : () => `<b style="color:#f0f">no drawing for ${element}</b>`))(v, moment) : grey(v);
         typeof made === "string" ? (node.innerHTML = made) : node.append(made);
         holder.append(node);
       }
@@ -129,7 +174,12 @@
     strip.textContent = `${index + 1}/${S.moments.length}  ${moment.name}: ${moment.about}   ← → H L S${query.get("with") ? `   ${query.get("with")}` : ""}`;
   }
 
-  window.art = (parts, more = {}) => { look = parts; hooks = more; draw(); };
+  window.art = (parts, more = {}) => {
+    const drawn = Object.entries(sheet || {}).map(([name, entry]) => [name, (v) => pictured(v, entry)]);
+    look = { ...parts, ...Object.fromEntries(drawn) };  // A picture in the sheet takes the place of what the page would draw.
+    hooks = more;
+    draw();
+  };
   window.snowproof = {
     show: async (name) => {
       index = S.moments.findIndex((m) => m.name === name);

@@ -8,7 +8,7 @@ import subprocess
 
 from . import discover, sources
 from .approvals import Approvals, all_layers, differences
-from .store import LAYERS, FILES, Project, Shared, Stop, digest, dump, load_yaml, read, today, write
+from .store import LAYERS, FILES, MOCK, Project, Shared, Stop, digest, dump, load_yaml, read, today, write, written
 
 ORDER = {"semantics": 0, "layout": 1, "art": 2}
 
@@ -93,7 +93,12 @@ def check_scope(project):
         for layer in LAYERS:
             old, new = before.parts(surface, layer), project.parts(surface, layer)
             for part in dict.fromkeys([*old, *new]):
-                if part == "(mock)" or part.startswith("(scenario "):  # Both are compared below.
+                if part == "(mock)":  # Its files are compared below. Here it counts which look was chosen.
+                    was, now = ((found.get(part) or {}).get("page") for found in (old, new))
+                    if was != now:
+                        note(surface, layer, part, differences({"page": was}, {"page": now}))
+                    continue
+                if part.startswith("(scenario "):  # Compared below, moment by moment.
                     continue
                 if old.get(part) != new.get(part):
                     note(surface, layer, part, differences(old.get(part, {}), new.get(part, {})))
@@ -105,14 +110,14 @@ def check_scope(project):
                     note(surface, "semantics", f"moment {name}", differences(old.get(name) or {}, new.get(name) or {}))
     mocks = project.state / "mocks"
     for page in sorted(mocks.glob("*/*")) if mocks.is_dir() else []:
-        if page.suffix in (".html", ".css", ".js") and page.name not in ("data.js", "mock.js"):
+        if page.suffix in MOCK and page.name not in ("data.js", "mock.js") and not written(page):
             old = project.state / "scope" / page.relative_to(project.root)
             if not old.exists() or read(old) != read(page):
                 note(page.parent.name, "art", f"mock {page.name}", ["changed" if old.exists() else "added"])
     now, then = changed_in_git(project), scope.get("changed_before")
     if scope.get("files") and now is not None and then is not None:
         ui = re.escape(project.short(project.ui))
-        design = re.compile(rf"{ui}/shared/(tokens\.yaml|components\.yaml|design-system\.md)$|{ui}/[^/]+/(semantics\.yaml|layout\.yaml|art\.md|scenarios/.*)$"
+        design = re.compile(rf"{ui}/shared/(tokens\.yaml|components\.yaml|design-system\.md|direction\.md|pictures\.md|pictures/.*)$|{ui}/[^/]+/(semantics\.yaml|layout\.yaml|art\.md|scenarios/.*)$"
                             r"|\.snowproof/(approvals\.yaml|approved/|mocks/|scope|\.gitignore)")
         for name in sorted(set(now) | set(then)):
             if now.get(name) != then.get(name) and not design.match(name):

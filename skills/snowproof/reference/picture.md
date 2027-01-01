@@ -26,8 +26,10 @@ If a picture tells the player something new, such as what hides in a cave, that 
 |---|---|
 | Frames, paper, ribbons, gauges, plain signs, everything with many states | Code, as in the mockup |
 | Things the game has: buildings, items, vehicles | Its own models, rendered with one camera and one light, then printed |
-| People at work, places, events | An illustrator, old prints, or an image generator |
+| People at work, places, events | A person who draws, old prints, or an image generator |
 | Words and numbers | The engine, always. Never inside a picture |
+
+When the owner or an artist draws, go on with `handmade.md`. Step 3 then describes their hand, and steps 4 and 5 fall away.
 
 Ask the owner before the first generated picture, unless `GAME.md` already says. Tell them what it means: it uses their account or money, the references go to an outside service, and some publishers and players refuse such art. Steam's [content survey](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) asks for a detailed description of artwork made with AI that ships in the game. Write the answer into `GAME.md` with its date.
 

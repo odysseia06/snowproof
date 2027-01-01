@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>%TITLE%</title>
+<style>
+:root{--paper:#f6f7f5;--ink:#1c2422;--soft:#5b6762;--line:#d3d9d5;--go:#1d6b45;--ask:#9a4a00;--check:#dfe4e1}
+@media(prefers-color-scheme:dark){:root{--paper:#171b1a;--ink:#e9eeeb;--soft:#a2aea9;--line:#36403c;--go:#7fd3a5;--ask:#f0b072;--check:#262d2b}}
+*{box-sizing:border-box}body{margin:auto;max-width:1240px;padding:1.5rem 2rem 5rem;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+h1{font-size:1.6rem;margin:0}h2{font-size:1.35rem;margin:0 0 .6rem}p{margin:.5rem 0;max-width:70ch}.lead{color:var(--soft)}ol{max-width:72ch;padding-left:1.3rem}ol li{margin:.35rem 0}
+section{border-top:2px solid var(--ink);margin-top:2.6rem;padding-top:1rem;break-inside:avoid}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem;align-items:start}
+ul{list-style:none;padding:0;margin:.4rem 0}.tells i{color:var(--soft)}.size b{font-size:1.1rem}table{border-collapse:collapse;width:100%;margin-top:1rem;font-size:.92rem}caption{text-align:left;color:var(--soft);padding-bottom:.3rem}
+td,th{text-align:left;font-weight:400;border-top:1px solid var(--line);padding:.35rem .8rem .35rem 0;vertical-align:top}tr>th:first-child{font-weight:600}
+.canvas img{display:block;width:100%;max-height:420px;object-fit:contain;background:repeating-conic-gradient(var(--check) 0 25%,transparent 0 50%) 0 0/24px 24px}small{color:var(--soft)}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.4rem;margin-top:1.2rem}.files p{margin:.2rem 0 .6rem;font-size:.92rem;color:var(--soft)}.files img{display:block;max-width:100%;max-height:220px}
+.files span{font-size:.85rem;font-weight:600;color:var(--ask)}.files .there span{color:var(--go)}.files span::before{content:"";display:inline-block;width:.55em;height:.55em;margin:0 .35em 0 .3em;background:currentColor;border-radius:50%}
+.colours{display:flex;flex-wrap:wrap;gap:.6rem 1.6rem}.colours i{display:inline-block;width:1.6em;height:1.6em;vertical-align:middle;margin-right:.5em;border:1px solid var(--line)}code{color:var(--soft)}
+details{margin:1.4rem 0;border:1px solid var(--line);padding:.8rem 1rem}summary{font-weight:600;cursor:pointer}pre{white-space:pre-wrap;font:inherit;margin:.6rem 0 0;max-width:80ch}
+.moments{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:1.4rem}figure{margin:0}figure img{display:block;width:100%}figcaption{margin-top:.4rem;font-size:.92rem}
+@media(max-width:800px){body{padding:1rem}.two{grid-template-columns:1fr}}
+</style>
+<h1>%TITLE%</h1>
+<p class="lead">%DONE% of %ALL% pictures are there. What the player learns and where it stands are settled. How it looks is yours.</p>
+<ol>
+<li>Draw each canvas at the size given here, which is %SCALE% times its size in the game. The templates have that size.</li>
+<li>Blue marks where the game writes. Pink marks the edges. Hide both before you export.</li>
+<li>Draw no words, numbers or keys. The game writes them, in every language.</li>
+<li>Export with a transparent ground, as PNG, under the exact name. All pictures of one thing share one canvas, so that nothing jumps.</li>
+<li>A state has to be told apart without its colour: by shape, by pattern or by what is missing.</li>
+<li>Put the files in <code>%FOLDER%/</code>, or send them back. One finished picture first: it shows whether everything fits.</li>
+</ol>
+%DIRECTION%
+%COLOURS%
+%PARTS%
+<section><h2>Every moment</h2><p class="lead">The folder <code>moments/</code> has each one with the interface (.on) and without it (.off), to paint over.</p><div class="moments">%MOMENTS%</div></section>
+</html>

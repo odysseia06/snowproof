@@ -53,9 +53,13 @@ Two pages at most, in the owner's words. Ask only what you couldn't find out, th
 
 The tool doesn't approve this file. Show it to the owner, correct it, and write their answers with the date under the last heading.
 
-Look and colours don't belong here. They come in layer 3, and a wish noted too early narrows the search.
+Look and colours don't belong here. They go to `direction.md`, in the next step.
 
-## 4. Choose the first surface
+## 4. Ask what they want
+
+Go through one round of `brainstorm.md` now: what playing should feel like, and how present the interface should be. The look can wait until a surface needs one, but write down what the owner says about it by themselves.
+
+## 5. Choose the first surface
 
 Suggest one: the surface that costs the player most today. A HUD is a good start, because everything else has to live beside it. Keep surfaces small enough to look at in one picture. A bag and a map are two.
 

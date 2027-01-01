@@ -30,6 +30,20 @@ It works for screens the player opens, too. This chart runs in the game:
 
 ![A chart of mountain islands in a sea of cloud. On the left, mail tags for three towns with their due times. On the right, a card for Saint Brae: 17 km, 50 minutes, 15 minutes late. A dashed circle shows how far the gas reaches.](docs/images/chart.webp)
 
+## It asks what you want
+
+Say `brainstorm`, and your agent talks with you before it draws: what playing should feel like, how much interface you want to see, and what it could be made of. It brings ideas from your own game's world and shows quick sketches early, because most people know what they want when they see it. What you say ends up on one page, in your words, and every later step starts from it.
+
+## You can draw the art yourself
+
+The art is a layer of its own, so you can replace it with pictures drawn by hand: all of it or one icon, at the start or years later. What the player learns and where it stands stay as they are.
+
+`kit` makes a folder for you or your artist. It shows every canvas with its size, its states, the places where the game writes, and how it looks today:
+
+![A page for one element, the gas gauge. Beside an empty canvas with marked places for words stand the three pictures to draw: the usual one, the full one, and the one in danger.](docs/images/kit.webp)
+
+Save the pictures under the names it gives, and they appear in the mockup. Nobody writes code for it. What isn't drawn yet stays grey. The tool finds what usually goes wrong, such as a missing state, a picture too small for the largest screen, or a white ground that should be transparent. Then your pictures pass the same checks as any other look.
+
 ## It works on a game it has never seen
 
 For a test, an agent that knew nothing but these guides got a small C# game about firing a pottery kiln. The game had its own window, no engine, and debug text for an interface. These are its three looks for one moment:
@@ -109,7 +123,9 @@ pip install pyyaml pillow numpy
 Say what you want in your own words:
 
 - "Set up Snowproof in this game, then plan the HUD with me."
+- "I don't know what I want for the inventory. Brainstorm with me."
 - "Show me four looks for the inventory. Change nothing it says."
+- "I want to draw the HUD myself. What do I need?"
 - "Make the HUD work on ultrawide. Leave the art alone."
 - "Review the HUD. Can you read everything at night and on snow?"
 
@@ -118,13 +134,31 @@ Your agent picks the skill up by itself. To call it by name, type `/snowproof:sn
 | Word | What you get |
 |---|---|
 | `start` | The project set up, and two pages about your game |
+| `brainstorm` | A talk with sketches, and one page with what you want |
 | `meaning hud` | What the HUD tells the player and lets them do |
 | `layout hud` | Where everything stands, on every screen |
 | `look hud` | Several looks to choose from |
 | `picture hud` | Icons, illustrations and scenes that look made by one hand |
+| `handmade hud` | A kit for drawing it by hand, and your drawings in the game |
 | `build hud` | The approved design in your game |
 | `change hud` | One change, and proof that nothing else moved |
 | `review hud` | What can't be read or doesn't work, with pictures |
+
+These make what is there better in one way, and change nothing else:
+
+| Word | When |
+|---|---|
+| `bolder hud` | It's bland |
+| `quieter hud` | It's too loud |
+| `distill hud` | There is too much of it |
+| `clarify hud` | Nobody understands the prompts |
+| `colorize hud` | The colours mean nothing |
+| `typeset hud` | The text is hard to read |
+| `animate hud` | It feels dead, or you miss what changes |
+| `adapt hud` | It has to work on another screen, with a gamepad or in another language |
+| `harden hud` | Names get long, bags get full, and everything happens at once |
+| `onboard hud` | New players are lost |
+| `polish hud` | It's nearly finished |
 
 You choose by looking. The agent makes a page where all variants show the same moment side by side, and it records a layer as approved only with your own words.
 
@@ -140,7 +174,7 @@ ui/
     layout.yaml          layer 2
     art.md               layer 3
     scenarios/           the moments to draw and test
-  shared/                design system, tokens, components
+  shared/                what you want, design system, tokens, components
 .snowproof/
   approvals.yaml         what you agreed to, and when
   approved/              every approved version, so you can go back
