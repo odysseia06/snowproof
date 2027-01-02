@@ -39,6 +39,14 @@ Two optional parts:
 
 In the command, `{plan}`, `{out}`, `{root}` and `{skill}` are filled in. Each adapter's first lines show the whole command.
 
+If people work on the game on more than one system, give each its own command, because the engine's program has another name there:
+
+```yaml
+capture:
+  windows: godot.exe --path "{root}" --script "{skill}/adapters/godot/capture.gd" -- --plan "{plan}" --stage tools/stage.gd
+  macos: godot --path "{root}" --script "{skill}/adapters/godot/capture.gd" -- --plan "{plan}" --stage tools/stage.gd
+```
+
 ### Ready-made adapters
 
 They do everything but the staging. Copy the example beside each one and replace its parts: load the game, put it into a moment, and say which widget is which element.
@@ -48,7 +56,7 @@ They do everything but the staging. Copy the example beside each one and replace
 | Browser | built in, below | HTML and SVG | Chrome and Edge |
 | Unity | `unity/SnowproofCapture.cs` | UI Toolkit, uGUI, TextMeshPro | compiled against 6000.5, not run yet |
 | Unreal | `unreal/SnowproofCapture.cpp` | UMG, Slate text | 5.8 and 5.6 on Windows, started from the editor. Not in a packaged game yet |
-| Godot | `godot/capture.gd` | Control nodes | 4.9 development build |
+| Godot | `godot/capture.gd` | Control nodes | 4.9 development build on Windows, 4.8 on macOS |
 
 Anything else, from Bevy to your own engine, needs about a hundred lines: read the plan, loop over moments and sizes, save the pictures, write the JSON. Fix the seed, use a throwaway save, and stop time while the pictures are taken. End with an error when the window didn't get the size it was asked for. Ask the window itself, after it is open: many toolkits first repeat the size you wished for.
 

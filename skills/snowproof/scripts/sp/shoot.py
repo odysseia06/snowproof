@@ -3,6 +3,7 @@
 import json
 import shutil
 import subprocess
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -23,6 +24,7 @@ PICTURED = WRITTEN + ''' from %s.yaml, beside this file. Change that one. -->
 # A game may still be loading its scripts when its page is done.
 READY = "(async () => { for (let i = 0; i < 40; i++) { if (window.snowproof?.show) return true; await new Promise((go) => setTimeout(go, 100)); } return false; })()"
 TRIES = 6
+SYSTEMS = {"win32": "windows", "darwin": "macos"}  # Everything else counts as linux.
 
 
 def sizes_of(project, given=None):
@@ -246,11 +248,22 @@ def in_game(project, surface, sizes=None, only=None, settings=None):
     return [folder for folder, _, _ in done], *done[0][1:]
 
 
+def capture_command(project):
+    """One command for every system, or one for each, because an engine's program rarely has the same name on all of them."""
+    given = project.config.get("capture")
+    if not given:
+        raise Stop("Set `capture` in .snowproof/config.yaml: the command that stages the moments in the game. See reference/engines.md.")
+    if not isinstance(given, dict):
+        return given
+    system = SYSTEMS.get(sys.platform, "linux")
+    if not given.get(system):
+        raise Stop(f"`capture` in .snowproof/config.yaml has no command for {system}. It has: {', '.join(map(str, given))}. See reference/engines.md.")
+    return given[system]
+
+
 def one_way(project, surface, sizes, only):
     """Hand the moments to the game's own capture command and check that it saved them."""
-    command = project.config.get("capture")
-    if not command:
-        raise Stop("Set `capture` in .snowproof/config.yaml: the command that stages the moments in the game. See reference/engines.md.")
+    command = capture_command(project)
     moments, wanted = chosen(project, surface, only), sizes_of(project, sizes)
     out = project.state / "runs" / surface / titled("game", project)
     for w, h in wanted:

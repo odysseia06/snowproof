@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- `capture` can hold one command for each system, under `windows`, `macos` and `linux`, so a team can check the same game on all of them. One command for all still works.
+- The Godot adapter has run on macOS, with Godot 4.8.
+
 ## 0.6.0
 
 - A guide for the words on screen. Agents write more than a player needs, so each text has to say what the player would miss without it. Keys, reasons, prices, states and the game's own voice stay. The idea comes from [yap-free](https://github.com/odysseia06/yap-free).

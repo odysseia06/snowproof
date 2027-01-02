@@ -2,6 +2,7 @@
 
 import json
 import unittest
+from unittest import mock
 
 from helpers import ROOT, SCRIPTS, Game
 
@@ -247,6 +248,17 @@ for w, h in plan["sizes"]:
         self.assertIn("its lower part is black", self.run_tool("shoot", "hud", "--game"))
         self.change("capture.py", 'Image.new("RGB", (w, h), (0', 'Image.new("RGB", (w - 9, h), (0')
         self.assertIn("is 1911x1080. The window didn't get the size", self.run_tool("shoot", "hud", "--game", code=1))
+
+    def test_each_system_can_have_its_own_capture_command(self):
+        from sp import shoot
+        from sp.store import Stop
+        self.change(".snowproof/config.yaml", "keys: {use: E}", "keys: {use: E}\ncapture: {windows: game.exe, macos: open game}")
+        project = self.project()
+        for platform, command in (("win32", "game.exe"), ("darwin", "open game")):
+            with mock.patch("sys.platform", platform):
+                self.assertEqual(shoot.capture_command(project), command)
+        with mock.patch("sys.platform", "linux"), self.assertRaisesRegex(Stop, "no command for linux. It has: windows, macos"):
+            shoot.capture_command(project)
 
 
 GERMAN = """{"1,234.5": "1.234,5", "{} l": "{} Liter", "Strain the water": "Wasser filtern", "Needs a cloth": "Braucht ein Tuch", "Moored at {}": "Vertäut in {}"}"""
