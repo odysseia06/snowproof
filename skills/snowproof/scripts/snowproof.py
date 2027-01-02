@@ -55,7 +55,7 @@ def init(args):
     notes = {"design": "the folder with the three layers of every surface", "engine": "which patterns `discover` uses: " + ", ".join(k for k in discover.engines() if k != "any"),
              "sizes": "the picture sizes the game has to work at", "keys": "input action: the label a mockup shows, such as `use: E`. The game reads the real one from the player's keyboard",
              "settings": "other ways to play, for `shoot hud --with gamepad`. Each has keys: {use: A}, scale: 1.25, words: lang/de.json or longer: 1.35",
-             "capture": "the command that stages moments in the game. {plan} is the file with the moments, {out} the folder for the pictures"}
+             "capture": "the command that stages moments in the game, or one each under windows, macos and linux. {plan} is the file with the moments, {out} the folder for the pictures"}
     write(root / ".snowproof" / "config.yaml", "".join(f"# {notes[k]}\n{dump({k: v})}" for k, v in config.items()))
     write(root / ".snowproof" / ".gitignore", IGNORE)
     (root / design / "shared").mkdir(parents=True, exist_ok=True)
